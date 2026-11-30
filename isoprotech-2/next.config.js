@@ -15,6 +15,11 @@ const nextConfig = {
       { source: "/diensten/gevelisolatie-antwerpen", destination: "/gevelisolatie-antwerpen", permanent: true },
       // English /services/* → Dutch /diensten/*
       { source: "/services/:slug*", destination: "/diensten/:slug*", permanent: true },
+      // Consolidate duplicate facade-comparison content: "crepi-vs-spuitkurk" and
+      // "steenstrips-crepi-spuitkurk-vergelijking" compete for the same GSC queries
+      // (spuitkurk of crepi, crepi isolatie, kurk crepi, spuitkurk of steenstrips)
+      // with near-identical crepi/spuitkurk paragraphs. Merge into the newer, broader post.
+      { source: "/blog/crepi-vs-spuitkurk", destination: "/blog/steenstrips-crepi-spuitkurk-vergelijking", permanent: true },
     ];
   },
   // Generate sitemap and robots.txt
