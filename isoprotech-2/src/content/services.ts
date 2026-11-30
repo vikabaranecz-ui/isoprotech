@@ -183,7 +183,7 @@ export const services: Service[] = [
     relatedServices: ["crepi", "spuitkurk"],
     relatedBlogSlugs: ["gevelisolatie-voordelen-2026", "gevelisolatie-prijs-m2-2026", "buitenmuur-isoleren-buitenzijde", "spouwmuurisolatie-of-buitengevelisolatie", "isolatie-zonder-bouwvergunning", "epc-label-verbeteren", "premies-renovatie-2026", "warmteverlies-dak-gevel-wat-eerst-isoleren"],
     landingPage: "/gevelisolatie-antwerpen",
-    faqIds: ["gevelisolatie-prijs", "gevelisolatie-geschikt", "gevelisolatie-duur", "warmteverlies-herkennen", "premies"],
+    faqIds: ["gevelisolatie-prijs", "gevelisolatie-geschikt", "buitenmuur-isoleren-vs-gevelisolatie", "gevelisolatie-duur", "warmteverlies-herkennen", "premies"],
   },
   {
     id: "crepi",

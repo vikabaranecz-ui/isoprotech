@@ -75,9 +75,9 @@ export const blogPosts: BlogPost[] = [
     body: [
       { type: "text", content: "Bij dakisolatie is het type dak bepalend voor de aanpak. Een plat dak en een hellend dak vragen elk een andere techniek, andere materialen en een andere uitvoering. In dit artikel leggen we de belangrijkste verschillen uit." },
       { type: "heading", content: "Hellend dak isoleren" },
-      { type: "text", content: "Bij een hellend dak wordt de isolatie doorgaans langs de binnenzijde geplaatst, tussen of onder de dakspanten. Materialen zoals minerale wol of PIR-platen zijn hiervoor het meest geschikt. De isolatie moet luchtdicht worden afgewerkt met een dampscherm om vochtproblemen te voorkomen." },
+      { type: "text", content: "Bij een hellend dak wordt de isolatie doorgaans langs de binnenzijde geplaatst, tussen of onder de dakspanten. Materialen zoals minerale wol of PIR-platen zijn hiervoor het meest geschikt. De isolatie moet luchtdicht worden afgewerkt met een dampscherm om vochtproblemen te voorkomen. Benieuwd wat dit voor uw dak betekent? Bekijk onze pagina over [hellend dak isoleren](/dakisolatie/hellend-dak)." },
       { type: "heading", content: "Plat dak isoleren" },
-      { type: "text", content: "Bij een plat dak wordt de isolatie meestal bovenop de draagstructuur geplaatst, in combinatie met een waterdichte dakbedekking zoals EPDM of roofing. Hier wordt vaak gekozen voor PUR-, PIR- of EPS-isolatieplaten. Het zogenaamde 'warm dak'-principe is de standaard." },
+      { type: "text", content: "Bij een plat dak wordt de isolatie meestal bovenop de draagstructuur geplaatst, in combinatie met een waterdichte dakbedekking zoals EPDM of roofing. Hier wordt vaak gekozen voor PUR-, PIR- of EPS-isolatieplaten. Het zogenaamde 'warm dak'-principe is de standaard. Meer details over aanpak en prijs vindt u op onze pagina over [plat dak isoleren](/dakisolatie/plat-dak)." },
       { type: "heading", content: "Verschil in afwatering" },
       { type: "text", content: "Een belangrijk technisch verschil is de afwatering. Bij een plat dak moet de isolatie-opbouw zorgen voor voldoende afschot richting de afvoer. Bij een hellend dak is dit door de helling vanzelf geregeld, wat de uitvoering eenvoudiger maakt." },
       { type: "heading", content: "Isolatiewaarde" },

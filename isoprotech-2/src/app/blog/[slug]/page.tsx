@@ -10,6 +10,20 @@ import { blogPostSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 
+function renderBodyText(text: string) {
+  const segments = text.split(/(\[[^\]]+\]\([^)]+\))/g);
+  return segments.map((segment, i) => {
+    const match = segment.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (!match) return segment;
+    const [, label, href] = match;
+    return (
+      <Link key={i} href={href} className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500 transition-colors">
+        {label}
+      </Link>
+    );
+  });
+}
+
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }));
 }
@@ -114,7 +128,7 @@ export default function BlogArticlePage({
               key={i}
               className="text-gray-600 text-[16.5px] leading-[1.85] mb-5"
             >
-              {block.content}
+              {renderBodyText(block.content)}
             </p>
           );
         })}
