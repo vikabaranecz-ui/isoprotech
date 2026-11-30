@@ -28,6 +28,12 @@ export const faqs: FaqItem[] = [
     category: "Gevelisolatie",
   },
   {
+    id: "buitenmuur-isoleren-vs-gevelisolatie",
+    question: "Is buitenmuur isoleren hetzelfde als gevelisolatie?",
+    answer: "Ja. Buitenmuur isoleren en gevelisolatie verwijzen naar dezelfde ingreep: het isoleren van de buitenmuur langs de buitenzijde, ook wel buitengevelisolatie genoemd. ISOPROTECH plaatst deze isolatie met een afwerking naar keuze — crepi, spuitkurk of steenstrips — en stopt zo het warmteverlies via de gevel structureel.",
+    category: "Gevelisolatie",
+  },
+  {
     id: "crepi-vs-spuitkurk",
     question: "Wat is het verschil tussen crepi en spuitkurk?",
     answer: "Crepi is een minerale pleisterafwerking — strak, uniform, budgetvriendelijk. Spuitkurk is elastischer, naadloos aangebracht en beter bestand tegen scheuren en bewegingen in de gevel. Beide zijn duurzaam en combineerbaar met isolatie. Wij adviseren u welke het beste past bij uw gevel en voorkeur.",
