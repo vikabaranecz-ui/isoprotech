@@ -543,6 +543,27 @@ export const projects: Project[] = [
       keywords: ["gevelisolatie vrijstaande woning antwerpen", "crepi vrijstaande woning antwerpen", "buitengevelisolatie antwerpen", "gevelrenovatie antwerpen"],
     },
   },
+  {
+    id: "crepi-creme-renovatie-27",
+    slug: "crepi-creme-gevelrenovatie-antwerpen",
+    title: "Crème crepi gevelrenovatie — van verweerde pleister naar strakke gevel",
+    photo: PHOTOS.crepiCremeNa,
+    beforePhoto: PHOTOS.crepiCremeVoor1,
+    extraPhotos: [PHOTOS.crepiCremeVoor2],
+    location: "Antwerpen",
+    citySlug: "antwerpen",
+    workType: ["Gevelisolatie", "Crepi"],
+    serviceSlug: "crepi",
+    summary: "Woning volledig gerenoveerd met crèmekleurige minerale crepi, donkere antraciet plint en nieuwe zwarte raamkaders. Van verweerde, gevlekte bepleistering naar een strakke, tijdloze gevel.",
+    problem: "De woning had een verouderde beige bepleistering die vol vochtstrepen, barsten en algengroei zat. De raamkaders in bruine pvc pasten niet meer bij de huidige smaak. De dakgoot was beschadigd en de gevel was thermisch nauwelijks geïsoleerd. De eigenaar wou een totaaloplossing.",
+    solution: "ISOPROTECH verwijderde de loskomende pleisterlaag en bracht een volledige ETICS-isolatie aan met EPS-platen. Als afwerking werd een crèmekleurige minerale crepi aangebracht — egaal over voor- en zijgevel. De plint werd afgewerkt in antraciet voor een moderne tweekleurcontrast. Raamkaders werden mee opgefrist met zwarte afwerking.",
+    result: "Een woning die niet meer te herkennen is als dezelfde. De crèmekleur met antraciet plint geeft het huis een warme, tijdloze uitstraling. De thermische isolatie levert een aanzienlijke energiebesparing en het EPC verbeterde met meerdere klassen. De eigenaar noemde het 'beter dan verwacht'.",
+    seo: {
+      title: "Crème Crepi Gevelrenovatie Antwerpen — Voor & Na",
+      description: "Woning in Antwerpen volledig gerenoveerd met crèmekleurige crepi en antraciet plint. Van verweerde pleister naar een strakke, moderne gevel. Bekijk voor en na.",
+      keywords: ["crepi creme antwerpen", "gevelrenovatie antwerpen crepi", "crepi antraciet plint antwerpen", "gevelisolatie crepi antwerpen"],
+    },
+  },
 ];
 
 export function getProjectsByCity(city: string): Project[] {
