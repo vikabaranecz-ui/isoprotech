@@ -66,7 +66,7 @@ export const PHOTOS = {
   crepiAchterVoor: { src: "/images/projects/crepi-achtergevel-voor.jpg", alt: "Achtergevel vóór crepi-afwerking — verweerde betonnen muur", width: 1195, height: 896 },
   crepiAchterNa: { src: "/images/projects/crepi-achtergevel-na.jpg", alt: "Achtergevel na crepi-afwerking — strakke witte gevel", width: 896, height: 1195 },
   gevelRijwoningVoor: { src: "/images/projects/gevelisolatie-rijwoning-voor.jpg", alt: "Rijwoning Antwerpen vóór gevelisolatie — onafgewerkte gevel", width: 1200, height: 675 },
-  gevelRijwoningNa: { src: "/images/projects/gevelisolatie-rijwoning-na.jpg", alt: "Rijwoning Antwerpen na gevelisolatie met crepi — modern resultaat", width: 1200, height: 520 },
+  gevelRijwoningNa: { src: "/images/projects/gevelisolatie-rijwoning-na.jpg", alt: "Rijwoning Antwerpen na gevelisolatie met antraciet crepi — moderne stadsgevel", width: 510, height: 510 },
   rijwoningCrepiVoor: { src: "/images/projects/rijwoning-crepi-voor.jpg", alt: "Rijwoning vóór gevelrenovatie — verweerde gevel met OSB-platen en barsten", width: 805, height: 1200 },
   rijwoningCrepiNa: { src: "/images/projects/rijwoning-crepi-na.jpg", alt: "Rijwoning na volledige gevelrenovatie met witte crepi — strakke moderne uitstraling", width: 900, height: 1200 },
   spuitkurkAntracietVoor: { src: "/images/projects/spuitkurk-antraciet-voor.jpg", alt: "Woning vóór spuitkurk gevelafwerking — gemengde bakstenen gevel", width: 675, height: 1200 },
