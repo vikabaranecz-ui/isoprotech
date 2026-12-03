@@ -2,8 +2,8 @@ name: Reno Telegram Bridge
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "30 13 * * 1"
+  # No schedule: Reno Weekly SEO Claude already sends its own Telegram summary
+  # on Monday. This scheduled copy arrived late (Tuesday) as a duplicate.
   push:
     branches:
       - main
