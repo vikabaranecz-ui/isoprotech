@@ -77,12 +77,12 @@ export function ProjectGallery() {
             >
               <div className="grid grid-cols-2 h-56">
                 <div className="relative overflow-hidden bg-gray-100">
-                  <Image src={pr.beforePhoto!.src} alt={pr.beforePhoto!.alt} fill className="object-contain transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
+                  <Image src={pr.beforePhoto!.src} alt={pr.beforePhoto!.alt} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                   <span className="absolute bottom-2 left-2 bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide">VOOR</span>
                 </div>
                 <div className="relative overflow-hidden bg-gray-100">
-                  <Image src={pr.photo.src} alt={pr.photo.alt} fill className="object-contain transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
+                  <Image src={pr.photo.src} alt={pr.photo.alt} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                   <span className="absolute bottom-2 right-2 bg-teal-700/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide">NA</span>
                 </div>
