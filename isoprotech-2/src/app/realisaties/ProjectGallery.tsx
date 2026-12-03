@@ -69,29 +69,31 @@ export function ProjectGallery() {
       <div className="mb-12">
         <h2 className="text-xl font-extrabold text-teal-800 mb-6">Voor en na</h2>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.filter(pr => pr.beforePhoto).map((pr, i) => (
+          {projects.filter(pr => pr.beforePhoto).map((pr) => (
             <div
               key={pr.id}
-              className="rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md"
+              className="rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md group"
               onClick={() => setSelected(projects.indexOf(pr))}
             >
-              <div className="grid grid-cols-2 h-48">
-                <div className="relative">
-                  <Image src={pr.beforePhoto!.src} alt={pr.beforePhoto!.alt} fill className="object-cover" sizes="25vw" />
-                  <span className="absolute bottom-2 left-2 bg-red-500/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">VOOR</span>
+              <div className="grid grid-cols-2 h-56">
+                <div className="relative overflow-hidden">
+                  <Image src={pr.beforePhoto!.src} alt={pr.beforePhoto!.alt} fill className="object-cover object-top transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                  <span className="absolute bottom-2 left-2 bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide">VOOR</span>
                 </div>
-                <div className="relative">
-                  <Image src={pr.photo.src} alt={pr.photo.alt} fill className="object-cover" sizes="25vw" />
-                  <span className="absolute bottom-2 right-2 bg-green-500/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">NA</span>
+                <div className="relative overflow-hidden">
+                  <Image src={pr.photo.src} alt={pr.photo.alt} fill className="object-cover object-top transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                  <span className="absolute bottom-2 right-2 bg-teal-700/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide">NA</span>
                 </div>
               </div>
               <div className="p-4">
-                <h3 className="font-bold text-teal-800 text-sm mb-1">{pr.title}</h3>
-                <div className="flex gap-2 mb-2">
-                  {pr.workType.map(w => <span key={w} className="text-[10px] font-bold text-orange-500 bg-orange-50 px-2 py-0.5 rounded">{w}</span>)}
-                  <span className="text-[10px] text-gray-400 bg-gray-50 px-2 py-0.5 rounded">{pr.location}</span>
+                <h3 className="font-bold text-teal-800 text-sm mb-1.5 leading-snug">{pr.title}</h3>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {pr.workType.map(w => <span key={w} className="text-[10px] font-bold text-orange-500 bg-orange-50 px-2 py-0.5 rounded-full">{w}</span>)}
+                  <span className="text-[10px] text-gray-400 bg-gray-50 px-2 py-0.5 rounded-full">{pr.location}</span>
                 </div>
-                <p className="text-xs text-gray-500 leading-relaxed">{pr.summary}</p>
+                <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">{pr.summary}</p>
               </div>
             </div>
           ))}
@@ -104,25 +106,32 @@ export function ProjectGallery() {
         {projects.map((pr, i) => (
           <article
             key={pr.id}
-            className="rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md"
+            className="rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md group"
             onClick={() => setSelected(i)}
           >
-            <div className="relative h-52">
-              <Image src={pr.photo.src} alt={pr.photo.alt} fill className="object-cover" sizes="(max-width:640px)100vw,(max-width:1024px)50vw,33vw" />
+            <div className="relative overflow-hidden" style={{ paddingBottom: "66.67%" }}>
+              <Image
+                src={pr.photo.src}
+                alt={pr.photo.alt}
+                fill
+                className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                sizes="(max-width:640px)100vw,(max-width:1024px)50vw,33vw"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               {pr.beforePhoto && (
-                <span className="absolute top-3 left-3 bg-orange-500/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">VOOR / NA</span>
+                <span className="absolute top-3 left-3 bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">VOOR / NA</span>
               )}
               {pr.videoUrl && (
-                <span className="absolute top-3 right-3 bg-teal-800/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">VIDEO</span>
+                <span className="absolute top-3 right-3 bg-teal-800/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-sm">▶ VIDEO</span>
               )}
             </div>
             <div className="p-5">
-              <h3 className="font-bold text-teal-800 mb-1">{pr.title}</h3>
-              <div className="flex flex-wrap gap-2 mb-2">
-                {pr.workType.map(w => <span key={w} className="text-xs font-semibold text-orange-500 bg-orange-50 px-2.5 py-1 rounded-md">{w}</span>)}
-                <span className="text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-md">{pr.location}</span>
+              <h3 className="font-bold text-teal-800 mb-1.5 leading-snug">{pr.title}</h3>
+              <div className="flex flex-wrap gap-1.5 mb-2.5">
+                {pr.workType.map(w => <span key={w} className="text-xs font-semibold text-orange-500 bg-orange-50 px-2.5 py-1 rounded-full">{w}</span>)}
+                <span className="text-xs text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">{pr.location}</span>
               </div>
-              <p className="text-sm text-gray-600 leading-relaxed">{pr.summary}</p>
+              <p className="text-sm text-gray-600 leading-relaxed line-clamp-2">{pr.summary}</p>
             </div>
           </article>
         ))}

@@ -62,6 +62,11 @@ export const PHOTOS = {
   gevelCrepiProject: { src: "/images/projects/gevelisolatie-crepi-project.jpg", alt: "Gevelisolatie met crepi afwerking — modern resultaat", width: 1200, height: 800 },
   crepiSchilde: { src: "/images/projects/crepi-schilde.jpg", alt: "Crepi gevelafwerking op woning in Schilde", width: 960, height: 1280 },
   platDak: { src: "/images/projects/plat-dak-renovatie.jpg", alt: "Plat dak renovatie met PIR-isolatie — dronebeeld", width: 1460, height: 820 },
+  rijwoning25Voor: { src: "/images/projects/rijwoning-antwerpen-25-voor.jpg", alt: "Rijwoning Antwerpen vóór gevelisolatie — rode bakstenen gevel", width: 675, height: 1200 },
+  crepiAchterVoor: { src: "/images/projects/crepi-achtergevel-voor.jpg", alt: "Achtergevel vóór crepi-afwerking — verweerde betonnen muur", width: 1195, height: 896 },
+  crepiAchterNa: { src: "/images/projects/crepi-achtergevel-na.jpg", alt: "Achtergevel na crepi-afwerking — strakke witte gevel", width: 896, height: 1195 },
+  gevelRijwoningVoor: { src: "/images/projects/gevelisolatie-rijwoning-voor.jpg", alt: "Rijwoning Antwerpen vóór gevelisolatie — onafgewerkte gevel", width: 1200, height: 675 },
+  gevelRijwoningNa: { src: "/images/projects/gevelisolatie-rijwoning-na.jpg", alt: "Rijwoning Antwerpen na gevelisolatie met crepi — modern resultaat", width: 1200, height: 520 },
   // Service photos
   asbestverwijdering: { src: "/images/services/asbestverwijdering.jpg", alt: "Veilige asbestverwijdering — vakman in beschermend pak", width: 1460, height: 820 },
   dakkapellen: { src: "/images/services/dakkapellen.png", alt: "Dakkapel wordt geplaatst op een hellend dak", width: 1200, height: 800 },
