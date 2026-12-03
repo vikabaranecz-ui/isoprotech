@@ -564,6 +564,27 @@ export const projects: Project[] = [
       keywords: ["crepi creme antwerpen", "gevelrenovatie antwerpen crepi", "crepi antraciet plint antwerpen", "gevelisolatie crepi antwerpen"],
     },
   },
+  {
+    id: "rijwoning-25-wit-crepi-antraciet",
+    slug: "gevelrenovatie-rijwoning-wit-crepi-antraciet",
+    title: "Rijwoning nr. 25 — rode bakstenen getransformeerd naar wit crepi met antraciet",
+    photo: PHOTOS.rijwoning25Na,
+    beforePhoto: PHOTOS.rijwoning25Voor1,
+    extraPhotos: [PHOTOS.rijwoning25Voor2],
+    location: "Antwerpen",
+    citySlug: "antwerpen",
+    workType: ["Gevelisolatie", "Crepi"],
+    serviceSlug: "crepi",
+    summary: "Rijwoning volledig getransformeerd: van gedateerde rode bakstenen gevel naar een strakke witte crepi met antraciet raamkaders en details. Inclusief volledige buitengevelisolatie.",
+    problem: "De rijwoning nr. 25 had een rode bakstenen gevel uit de jaren '70 die sterk verouderd was. De grote stalen raamkaders waren roestgevoelig en thermisch inefficiënt. De woning had nauwelijks gevelisolatie waardoor stookkosten hoog waren en er koudebruggen zichtbaar waren. De eigenaar wou een moderne uitstraling gecombineerd met energieprestatieverbetering.",
+    solution: "ISOPROTECH plaatste een volledig ETICS-isolatiesysteem met EPS-platen op de volledige voorgevel, inclusief topgevel. Als afwerking werd een witte minerale crepi aangebracht met antraciet afwerkingslijsten rond de ramen en de dakrand. Nieuwe antraciet raamkaders completeren het moderne geheel. De zijmuur werd mee geïsoleerd en afgewerkt in hetzelfde kleurenpalet.",
+    result: "Een spectaculaire transformatie: de woning is nauwelijks herkenbaar als de vroegere rode baksteengevel. Het wit-antraciet kleurenschema past perfect in de moderne architectuurtrend. De thermische isolatie verbetert het EPC-certificaat aanzienlijk en verlaagt de stookkosten merkbaar. ISOPROTECH plaatste haar projectbord voor deze referentiewoning.",
+    seo: {
+      title: "Rijwoning Gevelrenovatie Wit Crepi Antraciet Antwerpen — Voor & Na",
+      description: "Rijwoning in Antwerpen getransformeerd van rode bakstenen naar wit crepi met antraciet raamkaders. Volledige buitengevelisolatie + moderne afwerking. Bekijk het resultaat.",
+      keywords: ["wit crepi antraciet antwerpen", "gevelisolatie rijwoning antwerpen", "crepi antraciet ramen antwerpen", "gevelrenovatie bakstenen antwerpen"],
+    },
+  },
 ];
 
 export function getProjectsByCity(city: string): Project[] {
