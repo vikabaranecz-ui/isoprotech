@@ -76,13 +76,13 @@ export function ProjectGallery() {
               onClick={() => setSelected(projects.indexOf(pr))}
             >
               <div className="grid grid-cols-2 h-56">
-                <div className="relative overflow-hidden">
-                  <Image src={pr.beforePhoto!.src} alt={pr.beforePhoto!.alt} fill className="object-cover object-top transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
+                <div className="relative overflow-hidden bg-gray-100">
+                  <Image src={pr.beforePhoto!.src} alt={pr.beforePhoto!.alt} fill className="object-contain transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                   <span className="absolute bottom-2 left-2 bg-black/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide">VOOR</span>
                 </div>
-                <div className="relative overflow-hidden">
-                  <Image src={pr.photo.src} alt={pr.photo.alt} fill className="object-cover object-top transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
+                <div className="relative overflow-hidden bg-gray-100">
+                  <Image src={pr.photo.src} alt={pr.photo.alt} fill className="object-contain transition-transform duration-500 group-hover:scale-105" sizes="25vw" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                   <span className="absolute bottom-2 right-2 bg-teal-700/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide">NA</span>
                 </div>
@@ -109,12 +109,12 @@ export function ProjectGallery() {
             className="rounded-2xl overflow-hidden bg-white border border-gray-100 shadow-sm cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md group"
             onClick={() => setSelected(i)}
           >
-            <div className="relative overflow-hidden" style={{ paddingBottom: "66.67%" }}>
+            <div className="relative overflow-hidden bg-gray-50" style={{ paddingBottom: "75%" }}>
               <Image
                 src={pr.photo.src}
                 alt={pr.photo.alt}
                 fill
-                className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                className="object-contain transition-transform duration-500 group-hover:scale-105"
                 sizes="(max-width:640px)100vw,(max-width:1024px)50vw,33vw"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
