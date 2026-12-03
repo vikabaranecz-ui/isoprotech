@@ -437,6 +437,15 @@ export const projects: Project[] = [
     summary: "Typische Antwerpse rijwoning vóór de gevelrenovatie: rode bakstenen gevel, verouderde beplating en slechte isolatiewaarde. Dit toont het startpunt van een volledige gevelrenovatie.",
   },
   {
+    id: "rijwoning-crepi-renovatie",
+    title: "Volledige gevelrenovatie rijwoning",
+    photo: PHOTOS.rijwoningCrepiNa,
+    beforePhoto: PHOTOS.rijwoningCrepiVoor,
+    location: "Antwerpen",
+    workType: ["Gevelisolatie", "Crepi"],
+    summary: "Drieverdiepingswoning volledig gerenoveerd: van verweerde gevel met OSB-platen en barsten naar een strakke witte crepi-afwerking. Inclusief isolatie en nieuwe raamdorpels.",
+  },
+  {
     id: "gevelisolatie-rijwoning-antwerpen",
     title: "Gevelisolatie rijwoning Antwerpen",
     photo: PHOTOS.gevelRijwoningNa,
