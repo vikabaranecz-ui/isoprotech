@@ -198,7 +198,7 @@ Start with exactly this block. Result/attention/published text must be concise U
 ```md
 ## Notification summary
 - Status: <AUTO PUBLISHED | NO CHANGE | MONITORING | NEEDS APPROVAL | AUTO-PUBLISH FAILED>
-- Goal progress: <Top 5 X/40>
+- Goal progress: <Top 5 confident X/40 (raw Y/40)>
 - Sprint: <коротка назва кластера>
 - Result: <українською, one sentence, max 160 chars>
 - Needs attention: <None OR one exact owner action/question>

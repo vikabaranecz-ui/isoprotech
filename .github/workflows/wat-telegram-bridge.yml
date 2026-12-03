@@ -2,10 +2,16 @@ name: WAT Agency Telegram Bridge
 
 on:
   workflow_dispatch:
+  # Primary trigger: Google Cloud Scheduler -> workflow_dispatch, Monday after the WAT run.
+  # Backup slots below send only if this week's WAT report exists, and only once per week.
   schedule:
-    - cron: "30 19 * * 1"
+    - cron: "0 9 * * 1"
       timezone: "Europe/Brussels"
-    - cron: "30 10 * * 2"
+    - cron: "0 15 * * 1"
+      timezone: "Europe/Brussels"
+    - cron: "0 21 * * 1"
+      timezone: "Europe/Brussels"
+    - cron: "0 9 * * 2"
       timezone: "Europe/Brussels"
   push:
     branches: [main]
@@ -19,10 +25,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Reporting week
+        id: day
+        shell: bash
+        run: |
+          echo "week=$(python3 -c 'from datetime import datetime,timedelta; from zoneinfo import ZoneInfo; d=datetime.now(ZoneInfo("Europe/Brussels")).date(); print(d-timedelta(days=d.weekday()))')" >> "$GITHUB_OUTPUT"
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether this week's WAT message was already sent
+        id: sent
+        if: steps.day.outputs.run == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .wat-telegram-sent
+          key: wat-telegram-sent-${{ steps.day.outputs.week }}
+
       - name: Send WAT SEO weekly report to existing ISOPROTECH and Reno Telegram chat
+        id: send
+        if: steps.day.outputs.run == 'true' && steps.sent.outputs.cache-hit != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IS_SCHEDULE: "true"
+          WEEK_START: ${{ steps.day.outputs.week }}
         shell: bash
         run: |
           set -euo pipefail
@@ -63,6 +88,9 @@ jobs:
               found = re.search(r"SEO Weekly\s*[—-]\s*(\d{4}-\d{2}-\d{2})", title)
               report_date = found.group(1) if found else "unknown"
               status = title.split(" — ")[-1].strip() if " — " in title else "Review report"
+              if report_date < os.environ["WEEK_START"]:
+                  print("No WAT report for this week yet; nothing sent. A later slot will retry.")
+                  raise SystemExit(0)
               recent = "✅ Today's report" if report_date == today else "⚠️ Latest report is from " + report_date
               url = issue.get("html_url", "")
               bullets = []
@@ -94,4 +122,15 @@ jobs:
           if not result.get("ok") or not result.get("result", {}).get("message_id"):
               raise RuntimeError("Telegram did not confirm message acceptance")
           print("WAT SEO notification accepted by Telegram (recipient details redacted).")
+          os.makedirs(".wat-telegram-sent", exist_ok=True)
+          open(".wat-telegram-sent/" + os.environ["WEEK_START"], "w").write("sent")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write("delivered=true\n")
           PY
+
+      - name: Remember that this week's WAT message was sent
+        if: steps.send.outputs.delivered == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .wat-telegram-sent
+          key: wat-telegram-sent-${{ steps.day.outputs.week }}
