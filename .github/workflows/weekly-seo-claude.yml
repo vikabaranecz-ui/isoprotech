@@ -2,8 +2,8 @@ name: Weekly SEO Claude
 
 on:
   schedule:
-    # GitHub can delay scheduled starts by many hours. Three Monday slots;
-    # the same-day report gate makes later slots no-ops once one has run.
+    # Primary trigger: Google Cloud Scheduler -> workflow_dispatch (on time, Monday).
+    # These GitHub slots are backups; the weekly report gate keeps it to one run per week.
     - cron: "5 0 * * 1"
       timezone: "Europe/Brussels"
     - cron: "5 6 * * 1"
@@ -50,17 +50,14 @@ jobs:
         env:
           FORCE_RUN: ${{ inputs.force || 'false' }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Brussels date +%u)" != "1" ]; then
-            echo "::notice::Scheduled start was delayed past Monday (Brussels); skipping so all SEO work stays on Monday."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           TODAY="$(TZ=Europe/Brussels date +%F)"
           if [ "$FORCE_RUN" = "true" ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          REPORTS="$(gh issue list --repo "$GITHUB_REPOSITORY" --search "SEO Weekly — ${TODAY} in:title" --limit 20 --json title --jq '.[].title')"
+          # One run per ISO week: a late backup start still runs if Monday's run is missing.
+          WEEK_START_UTC="$(python3 -c 'from datetime import datetime,timedelta,time,timezone; from zoneinfo import ZoneInfo; z=ZoneInfo("Europe/Brussels"); d=datetime.now(z).date(); print(datetime.combine(d-timedelta(days=d.weekday()),time(),z).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))')"
+          REPORTS="$(gh issue list --repo "$GITHUB_REPOSITORY" --search "SEO Weekly in:title created:>=${WEEK_START_UTC}" --limit 20 --json title --jq '.[].title')"
           if [ -n "$REPORTS" ] && echo "$REPORTS" | grep -qv "AUTO-PUBLISH FAILED"; then
             echo "Existing completed/non-failed SEO Weekly report found for ${TODAY}; skipping duplicate paid analysis."
             echo "skip=true" >> "$GITHUB_OUTPUT"

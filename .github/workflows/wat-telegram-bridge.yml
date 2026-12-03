@@ -2,14 +2,16 @@ name: WAT Agency Telegram Bridge
 
 on:
   workflow_dispatch:
-  # Monday-only slots after the WAT weekly run. A scheduled run sends only
-  # on Monday (Brussels), only if that Monday's report exists, and only once.
+  # Primary trigger: Google Cloud Scheduler -> workflow_dispatch, Monday after the WAT run.
+  # Backup slots below send only if this week's WAT report exists, and only once per week.
   schedule:
     - cron: "0 9 * * 1"
       timezone: "Europe/Brussels"
     - cron: "0 15 * * 1"
       timezone: "Europe/Brussels"
     - cron: "0 21 * * 1"
+      timezone: "Europe/Brussels"
+    - cron: "0 9 * * 2"
       timezone: "Europe/Brussels"
   push:
     branches: [main]
@@ -23,25 +25,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Monday gate
+      - name: Reporting week
         id: day
         shell: bash
         run: |
-          echo "today=$(TZ=Europe/Brussels date +%F)" >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(TZ=Europe/Brussels date +%u)" != "1" ]; then
-            echo "::notice::Not Monday in Brussels; scheduled WAT Telegram skipped."
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          fi
+          echo "week=$(python3 -c 'from datetime import datetime,timedelta; from zoneinfo import ZoneInfo; d=datetime.now(ZoneInfo("Europe/Brussels")).date(); print(d-timedelta(days=d.weekday()))')" >> "$GITHUB_OUTPUT"
+          echo "run=true" >> "$GITHUB_OUTPUT"
 
-      - name: Check whether this Monday's WAT message was already sent
+      - name: Check whether this week's WAT message was already sent
         id: sent
-        if: steps.day.outputs.run == 'true' && github.event_name == 'schedule'
+        if: steps.day.outputs.run == 'true'
         uses: actions/cache/restore@v4
         with:
           path: .wat-telegram-sent
-          key: wat-telegram-sent-${{ steps.day.outputs.today }}
+          key: wat-telegram-sent-${{ steps.day.outputs.week }}
 
       - name: Send WAT SEO weekly report to existing ISOPROTECH and Reno Telegram chat
         id: send
@@ -49,7 +46,8 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          IS_SCHEDULE: ${{ github.event_name == 'schedule' }}
+          IS_SCHEDULE: "true"
+          WEEK_START: ${{ steps.day.outputs.week }}
         shell: bash
         run: |
           set -euo pipefail
@@ -90,8 +88,8 @@ jobs:
               found = re.search(r"SEO Weekly\s*[—-]\s*(\d{4}-\d{2}-\d{2})", title)
               report_date = found.group(1) if found else "unknown"
               status = title.split(" — ")[-1].strip() if " — " in title else "Review report"
-              if os.environ.get("IS_SCHEDULE") == "true" and report_date != today:
-                  print("No WAT report for today yet; nothing sent. A later Monday slot will retry.")
+              if report_date < os.environ["WEEK_START"]:
+                  print("No WAT report for this week yet; nothing sent. A later slot will retry.")
                   raise SystemExit(0)
               recent = "✅ Today's report" if report_date == today else "⚠️ Latest report is from " + report_date
               url = issue.get("html_url", "")
@@ -125,14 +123,14 @@ jobs:
               raise RuntimeError("Telegram did not confirm message acceptance")
           print("WAT SEO notification accepted by Telegram (recipient details redacted).")
           os.makedirs(".wat-telegram-sent", exist_ok=True)
-          open(".wat-telegram-sent/" + today, "w").write("sent")
+          open(".wat-telegram-sent/" + os.environ["WEEK_START"], "w").write("sent")
           with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
               fh.write("delivered=true\n")
           PY
 
-      - name: Remember that this Monday's WAT message was sent
-        if: steps.send.outputs.delivered == 'true' && github.event_name == 'schedule'
+      - name: Remember that this week's WAT message was sent
+        if: steps.send.outputs.delivered == 'true'
         uses: actions/cache/save@v4
         with:
           path: .wat-telegram-sent
-          key: wat-telegram-sent-${{ steps.day.outputs.today }}
+          key: wat-telegram-sent-${{ steps.day.outputs.week }}
