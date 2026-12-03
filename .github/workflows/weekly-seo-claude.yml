@@ -149,6 +149,7 @@ jobs:
           path: |
             seo-weekly-context.json
             seo-weekly-context-compact.json
+            seo-demand-brief.md
             seo-indexing-audit.json
           if-no-files-found: warn
           retention-days: 30
@@ -182,6 +183,16 @@ jobs:
             Read `seo-indexing-audit.json` if present; distinguish Google index exclusions from intentionally redirected URLs. Prioritize verified non-indexed canonical pages and report exact fix/PR. Robots, canonical, redirects and sitemap-wide indexing changes ALWAYS require owner approval, not SAFE FIX auto-merge.
             Read `isoprotech-2/seo/business_profile.json`, `isoprotech-2/seo/growth_strategy.json`, `isoprotech-2/seo/keyword_targets.json`, and `seo-weekly-context-compact.json`.
 
+            Read `seo-demand-brief.md` IN FULL before choosing any cluster. It is the mandatory Keyword Planner x Search Console decision table (Antwerp demand, 3-month trend, Belgium context, GSC position, sample size). Do not read only part of the `google_ads` section of the compact context and stop.
+            Every chosen keyword must cite its Antwerp monthly volume, trend and Planner month from that brief (or say UNVERIFIED KEYWORD PLANNER if the brief says so). Prefer clusters with real Antwerp demand AND a page already ranking 5-20 with a confident sample.
+            The weekly issue MUST contain a section `## Keyword Planner evidence` with those numbers. The run is checked for it and fails without it.
+
+            STABILITY RULES (results have been flat at 3-5/40 for 8 weeks; churn is part of the cause):
+            - Report Top 5 as `confident X/40 (raw Y/40)`. A position on fewer than 10 impressions in 28 days is low-sample: never call it a win, a loss or a trend.
+            - Cooldown: run `git log --since="14 days ago" --name-only --format= -- isoprotech-2/src` and do NOT change the title, meta description, H1 or main copy of a page edited in the last 14 days unless fixing a factual or technical error. Google has not re-evaluated it yet, so the earlier change cannot be measured and a new edit resets the test.
+            - Before any new change, check last week's checkpoints: for each earlier change that is due, report kept / reverted / extend with GSC numbers.
+            - Pages that are not indexed cannot rank. When priority pages stay "Discovered/Crawled - currently not indexed" for 2+ weeks, make that the #1 owner action in the Telegram summary, with the exact URLs.
+
             The business KPI is 40 commercially relevant queries in Google Top 5 by 2026-12-31. Treat this as the operating target, not a guaranteed result.
             Execute ONE comprehensive weekly MASTER SEO + CONVERSION RUN spanning 3-5 evidence-backed keyword/service clusters when enough actionable opportunities exist. Do not treat this as a narrow one- or two-keyword task.
 
@@ -200,7 +211,7 @@ jobs:
 
             Complete the sprint fully. For SAFE FIX, QA, push the branch, open the PR, and auto-merge every safe change to main; do not end the run with safe changes only in the runner working tree. For NEEDS APPROVAL, push the branch, open the exact QA'd PR, and never merge it yourself. If analysis justifies no code/content change, still create the required NO ACTION or MONITOR weekly issue. Never finish without a weekly issue.
             Before ending, verify there are no uncommitted intended changes left in the runner and that every intended SAFE FIX is present in main or every approval-gated change is present in an open PR.
-            Always create `SEO Weekly — YYYY-MM-DD — <MODE>` with Top-5 progress X/40, sprint cluster and concrete completed work.
+            Always create `SEO Weekly — YYYY-MM-DD — <MODE>` with Top-5 progress (confident X/40, raw Y/40), sprint cluster, `## Keyword Planner evidence` and concrete completed work.
           claude_args: |
             --model claude-sonnet-5
             --effort high
@@ -216,6 +227,11 @@ jobs:
           ISSUE_COUNT="$(gh issue list --repo "$GITHUB_REPOSITORY" --search "SEO Weekly — ${TODAY} in:title" --limit 20 --json number --jq 'length')"
           if [ "$ISSUE_COUNT" = "0" ]; then
             echo "::error::Claude finished without creating the required SEO Weekly report."
+            exit 1
+          fi
+          BODY="$(gh issue list --repo "$GITHUB_REPOSITORY" --search "SEO Weekly — ${TODAY} in:title" --limit 1 --json body --jq '.[0].body')"
+          if ! printf '%s' "$BODY" | grep -q "Keyword Planner evidence" || ! printf '%s' "$BODY" | grep -Eq "[0-9]+ ?/ ?(mo|maand)|UNVERIFIED KEYWORD PLANNER"; then
+            echo "::error::Weekly report has no Keyword Planner evidence (Antwerp volumes). Decisions were not demand-checked."
             exit 1
           fi
           if ! git diff --quiet || ! git diff --cached --quiet; then
