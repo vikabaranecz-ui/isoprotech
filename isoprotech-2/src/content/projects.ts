@@ -419,6 +419,32 @@ export const projects: Project[] = [
       keywords: ["plat dak renovatie antwerpen", "dakrenovatie lozanastraat antwerpen", "plat dak lekkage antwerpen", "dakwerken antwerpen"],
     },
   },
+  {
+    id: "crepi-achtergevel-antwerpen",
+    title: "Crepi achtergevel — voor & na",
+    photo: PHOTOS.crepiAchterNa,
+    beforePhoto: PHOTOS.crepiAchterVoor,
+    location: "Antwerpen",
+    workType: ["Gevelisolatie", "Crepi"],
+    summary: "Verweerde betonnen achtergevel volledig gereinigd, geïsoleerd en afgewerkt met witte minerale crepi. Het resultaat is een strakke, waterdichte gevel die er als nieuw uitziet.",
+  },
+  {
+    id: "rijwoning-antwerpen-voor",
+    title: "Rijwoning — voor gevelrenovatie",
+    photo: PHOTOS.rijwoning25Voor,
+    location: "Antwerpen",
+    workType: ["Gevelisolatie", "Crepi"],
+    summary: "Typische Antwerpse rijwoning vóór de gevelrenovatie: rode bakstenen gevel, verouderde beplating en slechte isolatiewaarde. Dit toont het startpunt van een volledige gevelrenovatie.",
+  },
+  {
+    id: "gevelisolatie-rijwoning-antwerpen",
+    title: "Gevelisolatie rijwoning Antwerpen",
+    photo: PHOTOS.gevelRijwoningNa,
+    beforePhoto: PHOTOS.gevelRijwoningVoor,
+    location: "Antwerpen",
+    workType: ["Gevelisolatie", "Crepi"],
+    summary: "Rijwoning in een Antwerpse straatrij volledig gerenoveerd met buitengevelisolatie en strakke crepi-afwerking in antraciet. De woning steekt nu positief af in de rij.",
+  },
 ];
 
 export function getProjectsByCity(city: string): Project[] {
