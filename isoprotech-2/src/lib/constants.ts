@@ -50,10 +50,10 @@ export const PHOTOS = {
   // Project photos
   gevelCrepiMeise: { src: "/images/projects/gevelisolatie-crepi-meise.jpg", alt: "Buitengevelisolatie met crepi afwerking in Meise", width: 1346, height: 757 },
   gevelCrepiMeise2: { src: "/images/projects/gevelisolatie-crepi-meise-2.jpg", alt: "Gevelisolatie met crepi in Meise — tweede hoek", width: 1346, height: 757 },
-  gevelBefore1: { src: "/images/projects/gevelisolatie-before-1.jpg", alt: "Woning vóór gevelisolatie — oude bakstenen gevel", width: 800, height: 1060 },
-  gevelAfter1: { src: "/images/projects/gevelisolatie-after-1.jpg", alt: "Woning na gevelisolatie met spuitkurk afwerking", width: 960, height: 1280 },
+  gevelBefore1: { src: "/images/projects/spuitkurk-before-1.jpg", alt: "Woning vóór spuitkurk gevelafwerking — verweerde bakstenen gevel", width: 786, height: 1048 },
+  gevelAfter1: { src: "/images/projects/spuitkurk-after-1.jpg", alt: "Woning na spuitkurk gevelafwerking — strakke minerale textuur", width: 849, height: 1132 },
   crepiBefore1: { src: "/images/projects/crepi-before-1.jpg", alt: "Achtergevel vóór crepi renovatie — verweerde muur", width: 1200, height: 800 },
-  crepiAfter1: { src: "/images/projects/crepi-after-1.jpg", alt: "Achtergevel na crepi afwerking — strakke witte gevel", width: 960, height: 1280 },
+  crepiAfter1: { src: "/images/projects/crepi-after-antwerpen1.jpg", alt: "Achtergevel na crepi afwerking — strakke witte gevel", width: 896, height: 1195 },
   gevelAntwBefore: { src: "/images/projects/gevelisolatie-antwerpen-before.jpg", alt: "Appartement vóór gevelisolatie — leien bekleding", width: 800, height: 1200 },
   gevelAntwAfter: { src: "/images/projects/gevelisolatie-antwerpen-after.jpg", alt: "Appartement na gevelisolatie met crepi", width: 800, height: 1200 },
   dakSchouw: { src: "/images/projects/dakrenovatie-schouw.jpg", alt: "Nieuwe schouwkap op gerenoveerd dak met zwarte pannen", width: 960, height: 1280 },
