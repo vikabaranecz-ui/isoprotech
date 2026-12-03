@@ -67,6 +67,8 @@ export const PHOTOS = {
   crepiAchterNa: { src: "/images/projects/crepi-achtergevel-na.jpg", alt: "Achtergevel na crepi-afwerking — strakke witte gevel", width: 896, height: 1195 },
   gevelRijwoningVoor: { src: "/images/projects/gevelisolatie-rijwoning-voor.jpg", alt: "Rijwoning Antwerpen vóór gevelisolatie — onafgewerkte gevel", width: 1200, height: 675 },
   gevelRijwoningNa: { src: "/images/projects/gevelisolatie-rijwoning-na.jpg", alt: "Rijwoning Antwerpen na gevelisolatie met crepi — modern resultaat", width: 1200, height: 520 },
+  rijwoningCrepiVoor: { src: "/images/projects/rijwoning-crepi-voor.jpg", alt: "Rijwoning vóór gevelrenovatie — verweerde gevel met OSB-platen en barsten", width: 805, height: 1200 },
+  rijwoningCrepiNa: { src: "/images/projects/rijwoning-crepi-na.jpg", alt: "Rijwoning na volledige gevelrenovatie met witte crepi — strakke moderne uitstraling", width: 900, height: 1200 },
   // Service photos
   asbestverwijdering: { src: "/images/services/asbestverwijdering.jpg", alt: "Veilige asbestverwijdering — vakman in beschermend pak", width: 1460, height: 820 },
   dakkapellen: { src: "/images/services/dakkapellen.png", alt: "Dakkapel wordt geplaatst op een hellend dak", width: 1200, height: 800 },
