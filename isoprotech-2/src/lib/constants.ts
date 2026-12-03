@@ -78,7 +78,7 @@ export const PHOTOS = {
   crepiCremeVoor2: { src: "/images/projects/crepi-creme-woning-20.jpg", alt: "Woning vóór crepi renovatie — verweerde grijze bepleistering met vochtsporen", width: 906, height: 1200 },
   rijwoning25Voor1: { src: "/images/projects/rijwoning-25-voor-1.jpg", alt: "Rijwoning nr. 25 vóór renovatie — rode bakstenen gevel met verouderde ramen (zomerfoto)", width: 675, height: 1200 },
   rijwoning25Voor2: { src: "/images/projects/rijwoning-25-voor-2.jpg", alt: "Rijwoning nr. 25 vóór renovatie — rode bakstenen gevel winterfoto met zij-aanzicht", width: 675, height: 1200 },
-  rijwoning25Na: { src: "/images/projects/rijwoning-25-crepi-na.jpg", alt: "Rijwoning nr. 25 na gevelisolatie en crepi — witte gevel met antraciet raamkaders, ISOPROTECH bord", width: 900, height: 1200 },
+  rijwoning25Na: { src: "/images/projects/rijwoning-25-crepi-na.jpg", alt: "Rijwoning nr. 25 na gevelisolatie en crepi — witte gevel met antraciet raamkaders, ISOPROTECH bord", width: 900, height: 920 },
   vrijstaandeVoor1: { src: "/images/projects/vrijstaande-woning-voor-9.jpg", alt: "Vrijstaande woning vóór gevelisolatie — rode bakstenen zijgevel met steigers", width: 675, height: 900 },
   vrijstaandeVoor2: { src: "/images/projects/vrijstaande-woning-voor-11.jpg", alt: "Vrijstaande woning vóór gevelrenovatie — achtergevel rode bakstenen", width: 1200, height: 900 },
   vrijstaandeNaMain: { src: "/images/projects/vrijstaande-woning-na-isoprotech.jpg", alt: "Vrijstaande woning na gevelisolatie met witte crepi — ISOPROTECH bestelwagen voor het huis", width: 675, height: 1200 },
