@@ -17,6 +17,7 @@ export interface Service {
   };
   relatedServices: string[];
   faqIds: string[]; // references to FAQ items relevant to this service
+  relatedBlogSlugs?: string[]; // references to blog post slugs relevant to this service
 }
 
 export const services: Service[] = [
@@ -36,12 +37,13 @@ export const services: Service[] = [
       "Bescherming van uw dakstructuur tegen vocht",
     ],
     seo: {
-      title: "Dakisolatie Antwerpen — Plat & Hellend Dak | ISOPROTECH",
+      title: "Dakisolatie Antwerpen — Plat & Hellend Dak",
       description: "Professionele dakisolatie in Antwerpen en omgeving. Platte en hellende daken. Tot 30% besparing op energiekosten. Gratis inspectie, 10 jaar garantie. Vraag uw offerte aan.",
       keywords: ["dakisolatie antwerpen", "dak isoleren", "plat dak isolatie", "hellend dak isolatie", "dakisolatie prijs"],
     },
     relatedServices: ["dakrenovatie", "gevelisolatie"],
     faqIds: ["dakisolatie-besparing", "dakisolatie-prijs", "dakisolatie-plat-hellend", "dakisolatie-tijd", "dakisolatie-pir-eps", "premies-bedrag", "garantie"],
+    relatedBlogSlugs: ["dakisolatie-plat-hellend", "warmteverlies-dak-gevel-wat-eerst-isoleren"],
   },
   {
     id: "dakrenovatie",
@@ -59,12 +61,13 @@ export const services: Service[] = [
       "Minder onderhouds- en herstelkosten",
     ],
     seo: {
-      title: "Dakrenovatie Antwerpen — Vakkundige Dakvernieuwing | ISOPROTECH",
+      title: "Dakrenovatie Antwerpen — Vakkundige Dakvernieuwing",
       description: "Dakrenovatie in Antwerpen. Volledige vernieuwing van platte en hellende daken. Nieuwe bedekking, isolatie en afwatering. Gratis inspectie, 10 jaar garantie.",
       keywords: ["dakrenovatie antwerpen", "dak vernieuwen", "dak renoveren", "nieuw dak prijs"],
     },
     relatedServices: ["dakisolatie", "dakkapellen"],
     faqIds: ["dakrenovatie-duur", "asbest-voor-renovatie", "premies-bedrag", "garantie"],
+    relatedBlogSlugs: ["dakrenovatie-plat-dak-2026", "warmteverlies-dak-gevel-wat-eerst-isoleren"],
   },
   {
     id: "dakkapellen",
@@ -82,7 +85,7 @@ export const services: Service[] = [
       "Combineerbaar met dakisolatie",
     ],
     seo: {
-      title: "Dakkapellen Antwerpen — Meer Ruimte & Licht | ISOPROTECH",
+      title: "Dakkapellen Antwerpen — Meer Ruimte & Licht",
       description: "Dakkapellen plaatsen in Antwerpen. Professionele installatie voor meer licht, ruimte en ventilatie. Perfecte integratie in uw bestaand dak. Gratis advies.",
       keywords: ["dakkapellen antwerpen", "dakkapel plaatsen", "dakkapel prijs"],
     },
@@ -105,12 +108,13 @@ export const services: Service[] = [
       "Moderne geveluitstraling met afwerking naar keuze",
     ],
     seo: {
-      title: "Gevelisolatie Antwerpen — Buitenisolatie met Crepi | ISOPROTECH",
+      title: "Gevelisolatie Antwerpen — Buitenisolatie met Crepi",
       description: "Gevelisolatie in Antwerpen en omgeving. Buitengevelisolatie met crepi, spuitkurk of steenstrips. Gratis inspectie, vrijblijvende offerte, 10 jaar garantie.",
       keywords: ["gevelisolatie antwerpen", "buitengevelisolatie", "gevel isoleren", "gevelisolatie prijs m2"],
     },
     relatedServices: ["crepi", "spuitkurk"],
     faqIds: ["gevelisolatie-prijs", "gevelisolatie-geschikt", "gevelisolatie-duur", "gevelisolatie-dikte", "premies", "premies-bedrag", "garantie"],
+    relatedBlogSlugs: ["gevelisolatie-voordelen-2026", "warmteverlies-dak-gevel-wat-eerst-isoleren"],
   },
   {
     id: "crepi",
@@ -128,7 +132,7 @@ export const services: Service[] = [
       "Beschikbaar in diverse kleuren en structuren",
     ],
     seo: {
-      title: "Crepi Antwerpen — Gevelafwerking met Isolatie | ISOPROTECH",
+      title: "Crepi Antwerpen — Gevelafwerking met Isolatie",
       description: "Professionele crepi gevelafwerking in Antwerpen. Met of zonder isolatie. Diverse kleuren en structuren. Gratis inspectie, 10 jaar garantie.",
       keywords: ["crepi antwerpen", "crepi gevel", "crepi prijs", "gevelpleister", "crepi met isolatie"],
     },
@@ -151,7 +155,7 @@ export const services: Service[] = [
       "Diverse kleuropties beschikbaar",
     ],
     seo: {
-      title: "Spuitkurk Antwerpen — Naadloze Gevelafwerking | ISOPROTECH",
+      title: "Spuitkurk Antwerpen — Naadloze Gevelafwerking",
       description: "Spuitkurk gevelafwerking in Antwerpen. Naadloze, elastische coating op basis van natuurlijke kurk. Duurzaam, ecologisch, onderhoudsvriendelijk. Gratis offerte.",
       keywords: ["spuitkurk antwerpen", "spuitkurk gevel", "spuitkurk prijs", "kurk gevelafwerking"],
     },
@@ -174,7 +178,7 @@ export const services: Service[] = [
       "Gratis inspectie ter plaatse",
     ],
     seo: {
-      title: "Asbestverwijdering Antwerpen — Veilig & Gecertificeerd | ISOPROTECH",
+      title: "Asbestverwijdering Antwerpen — Veilig & Gecertificeerd",
       description: "Veilige asbestverwijdering in Antwerpen en omgeving. Gecertificeerd volgens Belgische normen. Gratis inspectie, volledige sanering, afvaltransport inbegrepen.",
       keywords: ["asbestverwijdering antwerpen", "asbest verwijderen", "asbest sanering", "asbest prijs"],
     },
