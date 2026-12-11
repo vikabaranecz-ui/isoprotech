@@ -62,69 +62,6 @@ export default function RealisatiesPage() {
           </div>
         </div>
 
-        {/* Service cards with prices */}
-        <div className="mb-14 grid gap-4 sm:grid-cols-3">
-          {[
-            {
-              img: "/images/projects/crepi-after-antwerpen1.jpg",
-              imgW: 896, imgH: 995,
-              title: "Gevelisolatie + Crepi",
-              desc: "Minerale crepi-afwerking op EPS-isolatie. Strak, duurzaam en kleurvast.",
-              price: "v.a. €142/m²",
-              btw: "excl. 6% BTW (renovatie)",
-              href: "/calculator",
-            },
-            {
-              img: "/images/projects/spuitkurk-after-1.jpg",
-              imgW: 849, imgH: 1132,
-              title: "Gevelisolatie + Spuitkurk",
-              desc: "Elastische kurk-coating. Waterdicht, ademend en naadloos aangebracht.",
-              price: "v.a. €150/m²",
-              btw: "excl. 6% BTW (renovatie)",
-              href: "/calculator",
-            },
-            {
-              img: "/images/projects/plat-dak-after.jpg",
-              imgW: 1195, imgH: 896,
-              title: "Dakisolatie",
-              desc: "Plat of hellend dak volledig geïsoleerd. Inclusief onderdak en dakbedekking.",
-              price: "Op maat",
-              btw: "gratis inspectie & offerte",
-              href: "/calculator",
-            },
-          ].map((s) => (
-            <a
-              key={s.title}
-              href={s.href}
-              className="group flex flex-col rounded-2xl overflow-hidden border border-gray-100 bg-white shadow-sm hover:shadow-md hover:border-orange-200 transition-all hover:-translate-y-0.5"
-            >
-              <div className="relative overflow-hidden h-40 bg-gray-100">
-                <Image
-                  src={s.img}
-                  alt={s.title}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  sizes="(max-width:640px)100vw,33vw"
-                />
-              </div>
-              <div className="p-4 flex flex-col flex-1">
-                <h3 className="font-bold text-teal-800 text-sm mb-1 group-hover:text-orange-500 transition-colors">{s.title}</h3>
-                <p className="text-xs text-gray-500 leading-relaxed flex-1 mb-3">{s.desc}</p>
-                <div className="flex items-end justify-between gap-2">
-                  <div>
-                    <span className="block text-lg font-extrabold text-orange-500">{s.price}</span>
-                    <span className="text-[10px] text-gray-400">{s.btw}</span>
-                  </div>
-                  <span className="text-xs font-semibold text-orange-500 group-hover:gap-1.5 inline-flex items-center gap-1 transition-all">
-                    Bereken
-                    <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" /></svg>
-                  </span>
-                </div>
-              </div>
-            </a>
-          ))}
-        </div>
-
         {/* Before/after cards */}
         <div className="mb-14">
           <h2 className="text-xl font-extrabold text-teal-800 mb-6">Voor en na — klik voor het volledige verhaal</h2>

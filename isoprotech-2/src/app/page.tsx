@@ -92,19 +92,6 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
-
-            {/* Right: floating stats card — desktop only */}
-            <div className="hidden lg:block w-56 xl:w-64 shrink-0">
-              <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-6 space-y-5">
-                {stats.map(s => (
-                  <div key={s.label} className="flex flex-col">
-                    <span className="text-3xl font-black text-orange-400 leading-none">{s.value}</span>
-                    <span className="text-xs text-white/55 mt-1 leading-tight">{s.label}</span>
-                    <div className="mt-2.5 h-px bg-white/8" />
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </section>
