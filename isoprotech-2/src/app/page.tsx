@@ -9,6 +9,7 @@ import { cities } from "@/content/cities";
 import { blogPosts } from "@/content/blog";
 import { BRAND, PHOTOS, VIDEOS } from "@/lib/constants";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { ProjectSlider } from "@/components/ProjectSlider";
 
 export const metadata: Metadata = {
   title: "Dakisolatie & Gevelisolatie Antwerpen | ISOPROTECH",
@@ -265,45 +266,36 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* Masonry grid — natural aspect ratios, no cropping */}
+          {/* Slider — newest projects first */}
           {(() => {
             const homeIds = [
-              "gevel-antwerpen-before-after",
-              "plat-dak-voor-na",
-              "spuitkurk-voor-na-1",
+              "rijwoning-25-wit-crepi-antraciet",
+              "crepi-creme-renovatie-27",
+              "vrijstaande-woning-crepi-voor-na",
+              "spuitkurk-antraciet-zijgevel",
+              "gevelisolatie-rijwoning-antwerpen",
+              "rijwoning-crepi-renovatie",
+              "plat-dak-lozanastraat",
+              "gevel-wijnegem",
+              "gevel-berchem-totaal",
+              "crepi-mechelen",
+              "crepi-hoboken-1",
               "hellend-dak-edegem-1",
-              "gevel-meise",
-              "binnentuin-na",
+              "plat-dak-voor-na",
+              "gevel-antwerpen-before-after",
             ];
-            const homePr = homeIds.map(id => projects.find(p => p.id === id)).filter(Boolean) as typeof projects;
-            return (
-          <div className="columns-2 md:columns-3 gap-3 [column-gap:12px]">
-            {homePr.map((p) => (
-              <Link
-                key={p.id}
-                href="/realisaties"
-                className="group break-inside-avoid mb-3 block rounded-2xl overflow-hidden relative shadow-sm hover:shadow-xl transition-all duration-300"
-              >
-                <Image
-                  src={p.photo.src}
-                  alt={p.photo.alt}
-                  width={p.photo.width}
-                  height={p.photo.height}
-                  className="w-full h-auto transition-transform duration-700 group-hover:scale-105"
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-teal-800/85 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                  <p className="font-bold text-white text-sm leading-snug">{p.title}</p>
-                  <span className="text-xs text-orange-300 font-medium">{p.location}</span>
-                </div>
-                {p.beforePhoto && (
-                  <span className="absolute top-2 left-2 bg-orange-400/90 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">VOOR / NA</span>
-                )}
-              </Link>
-            ))}
-          </div>
-            );
+            const slides = homeIds
+              .map(id => projects.find(p => p.id === id))
+              .filter((p): p is (typeof projects)[number] => Boolean(p))
+              .map(p => ({
+                slug: p.slug,
+                title: p.title,
+                location: p.location,
+                workType: p.workType,
+                photo: { src: p.photo.src, alt: p.photo.alt },
+                beforePhoto: p.beforePhoto ? { src: p.beforePhoto.src, alt: p.beforePhoto.alt } : undefined,
+              }));
+            return <ProjectSlider projects={slides} />;
           })()}
           <div className="text-center mt-8 md:hidden">
             <Link href="/realisaties" className="btn-outline">Alle realisaties bekijken</Link>
