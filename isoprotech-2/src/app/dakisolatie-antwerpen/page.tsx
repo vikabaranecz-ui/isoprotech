@@ -301,8 +301,8 @@ export default function DakisolatieLanding() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
                   </svg>
                 ),
-                title: "Premies tot duizenden euro's",
-                desc: "Via Mijn VerbouwPremie kunt u een aanzienlijk deel recupereren. Bonus bij asbestverwijdering: €8/m². Verlaagd btw-tarief van 6% voor woningen ouder dan 10 jaar.",
+                title: "Mogelijke premie voor dakisolatie",
+                desc: "Voor dakisolatie kunt u onder bepaalde voorwaarden Mijn VerbouwPremie krijgen. Controleer vooraf of u in aanmerking komt.",
                 source: "Mijn VerbouwPremie — Vlaamse overheid",
               },
               {
@@ -474,23 +474,22 @@ export default function DakisolatieLanding() {
         <div className="container-wide max-w-3xl mx-auto">
           <h2 className="text-3xl font-extrabold text-teal-800 text-center mb-3">Premies en subsidies</h2>
           <p className="text-center text-gray-600 mb-8 max-w-xl mx-auto">
-            Dakisolatie is een van de best gesubsidieerde renovatiemaatregelen in Vlaanderen.
-            Combineer meerdere premies voor maximale terugbetaling.
+            Voor dakisolatie is soms een premie beschikbaar. Controleer de voorwaarden vóór u uw werken plant.
           </p>
           <div className="bg-white rounded-2xl border border-green-200 p-6 shadow-sm">
             <div className="space-y-4 text-sm text-gray-600">
               {[
                 {
                   title: "Mijn VerbouwPremie (Vlaanderen)",
-                  desc: "Voor woningen aangesloten vóór 2006. Premiebedrag afhankelijk van gezinsinkomen en gezinssituatie. Aanvraag verplicht vóór de start van de werken.",
+                  desc: "U vraagt de premie aan nadat de werken zijn afgerond, uiterlijk twee jaar na de datum van uw eindfactuur.",
                 },
                 {
                   title: "Verlaagd btw-tarief 6%",
                   desc: "Woningen ouder dan 10 jaar komen in aanmerking voor 6% btw i.p.v. 21% op de arbeidskosten. Dit is een directe, automatische besparing op uw factuur.",
                 },
                 {
-                  title: "Asbestverwijderingsbonus €8/m²",
-                  desc: "Bij combinatie van dakwerken met asbestverwijdering krijgt u een extra bonus van €8/m² bovenop de reguliere premie. Relevant voor woningen vóór 1990.",
+                  title: "Mogelijke verhoging bij asbestverwijdering",
+                  desc: "Laat u samen met dakisolatie ook asbesthoudende dakbedekking of onderdak verwijderen? Dan kan uw premie onder voorwaarden hoger zijn. De eventuele meldplicht voor asbestwerken staat los van de premieaanvraag.",
                 },
                 {
                   title: "Lokale premies Antwerpen",
@@ -510,9 +509,7 @@ export default function DakisolatieLanding() {
             </div>
             <div className="mt-5 rounded-xl bg-amber-50 border border-amber-200 p-4">
               <p className="text-xs text-amber-800">
-                <strong>Let op:</strong> premies moeten worden aangevraagd vóór de start van de werken.
-                Sinds maart 2026 gelden gewijzigde inkomensdrempels voor Mijn VerbouwPremie.
-                Wij bekijken samen wat voor u van toepassing is.
+                <strong>Voor u start:</strong> controleer met de <a href="https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie/mijn-verbouwpremie" className="font-semibold underline">officiële simulator van Vlaanderen</a> of u recht hebt op een premie.
               </p>
             </div>
             <div className="text-center mt-5">
@@ -531,7 +528,7 @@ export default function DakisolatieLanding() {
               { q: "Wat kost dakisolatie in Antwerpen?", a: "De prijs hangt af van het type dak (plat of hellend), de oppervlakte, het isolatietype en bijkomende elementen zoals dakramen, schouwen of goten. Voor een gemiddelde rijwoning met plat dak van ±70 m² ligt de prijs inclusief isolatie en nieuwe bedekking tussen €12.000 en €22.000 incl. btw, vóór premies. U krijgt een exacte prijs na de gratis inspectie." },
               { q: "Plat of hellend dak — wat is het verschil?", a: "Bij een plat dak werken wij met het warm-dak principe: PIR-isolatieplaten worden bovenop de dakconstructie aangebracht, gevolgd door een nieuwe waterdichte bedekking (EPDM, bitumen of PVC). Bij een hellend dak wordt isolatie tussen of boven de dakspanten aangebracht, gevolgd door nieuwe pannen, leien of ander dakmateriaal." },
               { q: "Hoe lang duren de werken?", a: "Gemiddeld 3 tot 5 werkdagen voor een volledig plat dak van een rijwoning. Hellende daken zijn afhankelijk van de oppervlakte en complexiteit. Wij plannen alles helder in vooraf." },
-              { q: "Kom ik in aanmerking voor premie?", a: "Dat hangt af van het bouwjaar van uw woning, uw inkomenscategorie en uw gemeente. Via Mijn VerbouwPremie van de Vlaamse overheid komen de meeste woningen vóór 2006 in aanmerking. Extra bonus bij gelijktijdige asbestverwijdering (€8/m²). Wij bekijken dit samen bij de inspectie." },
+              { q: "Kom ik in aanmerking voor premie?", a: "Dat hangt af van uw situatie, uw woning en de uitgevoerde werken. Het bouwjaar alleen volstaat niet. Sinds 1 maart 2026 krijgen eigenaar-bewoners in inkomenscategorie 1 of 2 geen Mijn VerbouwPremie meer voor deze isolatiewerken. Controleer uw situatie vooraf via de officiële simulator." },
               { q: "Bevat mijn dak asbest?", a: "Woningen gebouwd of gerenoveerd vóór 1990 bevatten vaak asbest in de dakbedekking (golfplaten, dakleien, isolatielagen). Vóór dakwerken is een asbestinventarisatie wettelijk verplicht. ISOPROTECH begeleidt u hierbij volledig — van inventarisatie tot gecertificeerde verwijdering." },
               { q: "Is een gratis inspectie echt vrijblijvend?", a: "Ja, volledig. Wij bekijken uw dak, bespreken de opties en geven eerlijk advies. U ontvangt een offerte enkel als u dat wenst. Geen verplichting, geen kosten." },
             ].map((faq) => (
