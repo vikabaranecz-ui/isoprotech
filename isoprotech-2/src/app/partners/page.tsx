@@ -32,6 +32,23 @@ const partners = [
     ],
     why: "Bij gevel- en dakisolatie is een degelijke stelling onmisbaar. ISOPROTECH werkt vast samen met Klimmax voor een vlotte en veilige steigerbouw op elke werf in de regio Antwerpen.",
   },
+  {
+    id: "isopromat",
+    name: "Isopromat",
+    tagline: "Leverancier van isolatie- en gevelmaterialen",
+    description:
+      "Isopromat is een gespecialiseerde leverancier van hoogwaardige isolatie- en gevelmaterialen voor de bouwsector. Als vaste materiaalpartner van ISOPROTECH levert Isopromat de EPS-isolatieplaten, crepi-systemen en gevelafwerkingen die wij op onze werven gebruiken. Door deze nauwe samenwerking garanderen wij kwaliteitsvolle materialen aan de beste prijs voor elk project.",
+    website: "https://www.isopromat.be",
+    logoFallback: "I",
+    logoColor: "bg-teal-700",
+    services: [
+      "EPS- en minerale isolatieplaten",
+      "Crepi- en gevelafwerkingssystemen",
+      "Spuitkurk & elastische coatings",
+      "Onderdak- en dakisolatiematerialen",
+    ],
+    why: "ISOPROTECH gebruikt uitsluitend bewezen materialen van betrouwbare leveranciers. Isopromat levert ons de grondstoffen die wij dagelijks toepassen bij gevel- en dakisolatie — snel, correct en met technische ondersteuning.",
+  },
 ];
 
 export default function PartnersPage() {
