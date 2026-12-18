@@ -3,8 +3,10 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { services, getServiceBySlug, getRelatedServices } from "@/content/services";
 import { getFaqsByIds } from "@/content/faqs";
+import { getPostsBySlugs } from "@/content/blog";
 import { serviceSchema, faqSchema } from "@/lib/seo";
 import { BRAND } from "@/lib/constants";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -50,6 +52,7 @@ export default function ServicePage({
   if (!service) notFound();
 
   const related = getRelatedServices(service.id);
+  const relatedArticles = getPostsBySlugs(service.relatedBlogSlugs ?? []);
   const serviceFaqs = getFaqsByIds(service.faqIds);
   const serviceUrl = `${BRAND.url}/diensten/${service.slug}`;
 
@@ -201,6 +204,32 @@ export default function ServicePage({
                 </a>
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {/* Related articles */}
+      {relatedArticles.length > 0 && (
+        <section className="mx-auto max-w-7xl px-6 py-16">
+          <h2 className="text-2xl font-extrabold text-teal-800 mb-8">
+            Gerelateerde artikels
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {relatedArticles.map((post) => (
+              <Link
+                key={post.id}
+                href={`/blog/${post.slug}`}
+                className="group block rounded-xl bg-stone-50 border border-gray-100 p-5 transition-all hover:border-orange-200 hover:shadow-sm"
+              >
+                <span className="text-xs font-bold text-orange-400">
+                  {post.category}
+                </span>
+                <h4 className="mt-1 font-bold text-teal-800 group-hover:text-orange-400 transition-colors leading-snug">
+                  {post.title}
+                </h4>
+                <p className="mt-2 text-sm text-gray-500">{post.readTime}</p>
+              </Link>
+            ))}
           </div>
         </section>
       )}

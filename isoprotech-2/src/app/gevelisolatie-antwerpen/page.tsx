@@ -415,12 +415,12 @@ export default function GevelisolatieLanding() {
         <div className="container-wide max-w-3xl mx-auto">
           <h2 className="text-3xl font-extrabold text-teal-800 text-center mb-3">Premies en subsidies</h2>
           <p className="text-center text-gray-600 mb-8 max-w-xl mx-auto">
-            De overheid subsidieert isolatiewerken. Wij bekijken bij de inspectie welke premies voor u gelden en helpen met de aanvraag.
+            Voor gevelisolatie is soms een premie beschikbaar. Controleer met de <a href="https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/premies-voor-renovatie/mijn-verbouwpremie" className="font-semibold underline">officiële simulator van Vlaanderen</a> of u in aanmerking komt.
           </p>
           <div className="bg-white rounded-2xl border border-green-200 p-6 shadow-sm">
             <div className="space-y-4 text-sm text-gray-600">
               {[
-                { title: "Mijn VerbouwPremie (Vlaanderen)", desc: "Voor woningen ouder dan 2006. Premiebedrag afhankelijk van inkomen en werken. Aanvragen vóór de start." },
+                { title: "Mijn VerbouwPremie (Vlaanderen)", desc: "U vraagt de premie aan nadat de werken zijn afgerond, uiterlijk twee jaar na de datum van uw eindfactuur." },
                 { title: "Verlaagd btw-tarief 6%", desc: "Woningen ouder dan 10 jaar: 6% btw i.p.v. 21% op arbeidskosten. Directe besparing op uw factuur." },
                 { title: "Gemeentelijke premies Antwerpen", desc: "Stad Antwerpen en omliggende gemeenten bieden soms aanvullende premies. Wij checken dit voor u." },
               ].map((item) => (
@@ -466,8 +466,8 @@ export default function GevelisolatieLanding() {
           <h2 className="text-3xl font-extrabold text-teal-800 text-center mb-10">Veelgestelde vragen</h2>
           <div className="space-y-3">
             {[
-              { q: "Wat kost gevelisolatie in Antwerpen?", a: "Richtprijs: €140 tot €230 per m² inclusief isolatie, afwerking (crepi/spuitkurk), stellingen, arbeid en btw. Voor een gemiddelde rijwoning van ±60 m² gevel: €8.400 tot €13.800 vóór premies. Na Mijn VerbouwPremie en gemeentelijke premies kan dit aanzienlijk lager uitvallen." },
-              { q: "Kom ik in aanmerking voor premie?", a: "Dat hangt af van het bouwjaar, uw inkomen en uw gemeente. Via Mijn VerbouwPremie komen de meeste woningen vóór 2006 in aanmerking. Wij bekijken dit samen bij de inspectie en helpen u met de aanvraag." },
+              { q: "Wat kost gevelisolatie in Antwerpen?", a: "Richtprijs: €140 tot €230 per m² inclusief isolatie, afwerking (crepi/spuitkurk), stellingen, arbeid en btw. Voor een gemiddelde rijwoning van ±60 m² gevel: €8.400 tot €13.800 vóór premies. In deze richtprijs is geen premie verrekend." },
+              { q: "Kom ik in aanmerking voor premie?", a: "Dat hangt af van uw situatie, uw woning en de uitgevoerde werken. Het bouwjaar alleen volstaat niet. Sinds 1 maart 2026 krijgen eigenaar-bewoners in inkomenscategorie 1 of 2 geen Mijn VerbouwPremie meer voor deze isolatiewerken. Controleer uw situatie vooraf via de officiële simulator." },
               { q: "Hoe lang duren de werken?", a: "Gemiddeld 1 tot 2 weken voor een volledige gevel van een rijwoning. Wij plannen alles duidelijk in zodat u exact weet wat u kunt verwachten." },
               { q: "Moet ik thuis zijn tijdens de werken?", a: "Niet noodzakelijk — alle werken zijn aan de buitenzijde. Wij vragen u aanwezig te zijn bij de startbespreking en de eindoplevering." },
               { q: "Welke afwerking is het beste: crepi, spuitkurk of steenstrips?", a: "Crepi is populairst en meest budgetvriendelijk. Spuitkurk is naadloos, ideaal bij scheurgevoelige gevels. Steenstrips geven een authentieke klinkerlook. Wij adviseren op basis van uw gevel." },

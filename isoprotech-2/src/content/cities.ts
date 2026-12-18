@@ -224,7 +224,7 @@ export const cities: CityData[] = [
       { q: "Is gevelisolatie mogelijk bij een woning in de Lierse binnenstad?", a: "In beschermde stadsgezichten gelden strikte regels. Wij bekijken altijd of buitengevelisolatie vergunningsplichtig is en adviseren u over de beste aanpak voor uw specifieke situatie. Soms is een minder zichtbare isolatiemethode de beste oplossing." },
     ],
     seo: {
-      title: "Dakisolatie & Gevelisolatie Lier — ISOPROTECH",
+      title: "Dakisolatie & Gevelisolatie Lier",
       description: "Professionele dakisolatie en gevelisolatie in Lier. Gratis inspectie, vrijblijvende offerte, 10 jaar garantie. Neem contact op met ISOPROTECH.",
     },
   },
@@ -241,7 +241,7 @@ export const cities: CityData[] = [
       { q: "Zijn er specifieke uitdagingen bij het isoleren van oude rijwoningen in Boom?", a: "Oudere rijwoningen in Boom hebben smalle gevels en zijn soms gebouwd met asbesthoudende materialen. Wij inspecteren altijd eerst grondig, verwijderen indien nodig asbest veilig en leggen dan pas de isolatielaag aan. Dit garandeert een correcte en veilige uitvoering." },
     ],
     seo: {
-      title: "Isolatie & Dakrenovatie Boom — ISOPROTECH",
+      title: "Isolatie & Dakrenovatie Boom",
       description: "Gevelisolatie en dakisolatie in Boom. Specialisten voor oudere rijwoningen en jaren-30 bebouwing. Gratis inspectie, 10 jaar garantie. ISOPROTECH.",
     },
   },
@@ -258,7 +258,7 @@ export const cities: CityData[] = [
       { q: "Rijden jullie ook naar Zwijndrecht?", a: "Ja, Zwijndrecht behoort tot ons vaste werkgebied. Vanuit ons kantoor in Hoboken zijn wij er snel bij. Gratis inspectie en offerte zonder verplichtingen." },
     ],
     seo: {
-      title: "Gevelisolatie & Dakwerken Zwijndrecht — ISOPROTECH",
+      title: "Gevelisolatie & Dakwerken Zwijndrecht",
       description: "Dak- en gevelisolatie in Zwijndrecht. Direct bij Antwerpen, gratis inspectie, 10 jaar garantie. ISOPROTECH.",
     },
   },
@@ -273,7 +273,7 @@ export const cities: CityData[] = [
     projectRefs: [],
     localFaqs: [],
     seo: {
-      title: "Gevelisolatie & Dakisolatie Aartselaar — ISOPROTECH",
+      title: "Gevelisolatie & Dakisolatie Aartselaar",
       description: "Professionele gevelisolatie en dakisolatie in Aartselaar. Gratis inspectie, vrijblijvende offerte, 10 jaar garantie. ISOPROTECH.",
     },
   },
@@ -288,7 +288,7 @@ export const cities: CityData[] = [
     projectRefs: [],
     localFaqs: [],
     seo: {
-      title: "Isolatie Boechout — Gevel & Dak | ISOPROTECH",
+      title: "Isolatie Boechout — Gevel & Dak",
       description: "Dak- en gevelisolatie in Boechout. Ervaring met gezinswoningen in de Antwerpse regio. Gratis inspectie, 10 jaar garantie. ISOPROTECH.",
     },
   },
@@ -303,7 +303,7 @@ export const cities: CityData[] = [
     projectRefs: [],
     localFaqs: [],
     seo: {
-      title: "Gevelisolatie & Dakwerken Hove — ISOPROTECH",
+      title: "Gevelisolatie & Dakwerken Hove",
       description: "Professionele gevel- en dakisolatie in Hove bij Antwerpen. Premium afwerking, gratis inspectie, 10 jaar garantie. ISOPROTECH.",
     },
   },
