@@ -15,6 +15,8 @@ interface ContactFormProps {
   defaultService?: ContactFormData["service"];
   compact?: boolean;
   hideService?: boolean;
+  /** Show the visit picker. Only on the home and contact pages. */
+  withAppointment?: boolean;
 }
 
 type FormState = "idle" | "submitting" | "success" | "error";
@@ -49,7 +51,7 @@ async function registerLead(data: ContactFormData): Promise<"ok" | "slot-taken" 
   return "ok";
 }
 
-export function ContactForm({ defaultService, compact, hideService }: ContactFormProps) {
+export function ContactForm({ defaultService, compact, hideService, withAppointment = false }: ContactFormProps) {
   const [formState, setFormState] = useState<FormState>("idle");
   const [serverError, setServerError] = useState<string>("");
   const [availabilityKey, setAvailabilityKey] = useState(0);
@@ -256,15 +258,17 @@ export function ContactForm({ defaultService, compact, hideService }: ContactFor
         </div>
       )}
 
-      {/* Appointment */}
-      <AppointmentPicker
-        value={{ date: appointmentDate, time: appointmentTime }}
-        onChange={({ date, time }) => {
-          setValue("appointmentDate", date);
-          setValue("appointmentTime", time);
-        }}
-        refreshKey={availabilityKey}
-      />
+      {/* Appointment: only where the booking is offered */}
+      {withAppointment && (
+        <AppointmentPicker
+          value={{ date: appointmentDate, time: appointmentTime }}
+          onChange={({ date, time }) => {
+            setValue("appointmentDate", date);
+            setValue("appointmentTime", time);
+          }}
+          refreshKey={availabilityKey}
+        />
+      )}
 
       {/* Privacy */}
       <div className="mb-5">

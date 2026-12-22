@@ -130,7 +130,7 @@ export default function ContactPage() {
           </div>
 
           {/* Form */}
-          <ContactForm />
+          <ContactForm withAppointment />
         </div>
       </section>
     </>

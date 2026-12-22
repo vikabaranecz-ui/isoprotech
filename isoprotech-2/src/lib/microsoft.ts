@@ -10,7 +10,7 @@ export function microsoftConfigured(): boolean {
     process.env.MICROSOFT_TENANT_ID &&
       process.env.MICROSOFT_CLIENT_ID &&
       process.env.MICROSOFT_CLIENT_SECRET &&
-      process.env.MICROSOFT_CALENDAR_USER
+      process.env.MICROSOFT_USER_EMAIL
   );
 }
 
@@ -49,7 +49,7 @@ async function accessToken(): Promise<string> {
 }
 
 function calendarUser(): string {
-  return encodeURIComponent(process.env.MICROSOFT_CALENDAR_USER ?? "");
+  return encodeURIComponent(process.env.MICROSOFT_USER_EMAIL ?? "");
 }
 
 /** Graph returns UTC times as "2027-01-04T09:00:00.0000000" (7 fraction digits). */
@@ -106,4 +106,45 @@ export async function createMicrosoftVisit(start: number, subject: string, detai
   const json = await res.json();
   if (!res.ok) throw new Error(`Microsoft event error: ${json.error?.message ?? res.status}`);
   return json.id as string;
+}
+
+/** Remove a visit again, e.g. when the lead behind it could not be saved. */
+export async function deleteMicrosoftVisit(eventId: string): Promise<void> {
+  const token = await accessToken();
+  const res = await fetch(`${GRAPH}/users/${calendarUser()}/events/${encodeURIComponent(eventId)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (!res.ok && res.status !== 404) throw new Error(`Microsoft delete error: ${res.status}`);
+}
+
+export interface MailMessage {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+}
+
+/** Send a mail from the calendar mailbox. Needs the Mail.Send application permission. */
+export async function sendMicrosoftMail(mail: MailMessage): Promise<void> {
+  const token = await accessToken();
+  const res = await fetch(`${GRAPH}/users/${calendarUser()}/sendMail`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: {
+        subject: mail.subject,
+        body: { contentType: "HTML", content: mail.html },
+        toRecipients: [{ emailAddress: { address: mail.to } }],
+        ...(mail.replyTo ? { replyTo: [{ emailAddress: { address: mail.replyTo } }] } : {}),
+      },
+      saveToSentItems: true,
+    }),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const json = await res.json().catch(() => ({}));
+    throw new Error(`Microsoft sendMail error: ${json.error?.message ?? res.status}`);
+  }
 }

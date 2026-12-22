@@ -1,10 +1,11 @@
 // src/app/api/contact/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { validateContactForm } from "@/lib/form";
-import { brusselsToEpoch, isBookableSlot, isSlotFree, toMondayDateTime } from "@/lib/appointments";
+import { brusselsToEpoch, isBookableSlot, isSlotFree, overlapCount, toMondayDateTime } from "@/lib/appointments";
 import { busyForDates } from "@/lib/availability";
 import { COLUMN, LEADS_BOARD_ID, mondayRequest } from "@/lib/monday";
-import { createMicrosoftVisit, microsoftConfigured } from "@/lib/microsoft";
+import { createMicrosoftVisit, deleteMicrosoftVisit } from "@/lib/microsoft";
+import { sendBookingEmails } from "@/lib/confirmation";
 
 const SERVICE_TO_MONDAY: Record<string, string> = {
   gevelwerken: "gevelwerken",
@@ -18,6 +19,9 @@ const STATUS_VISIT_PLANNED = 15;
 const submissions = new Map<string, number[]>();
 const RATE_LIMIT = 3;
 const RATE_WINDOW = 600_000;
+
+const SLOT_TAKEN = "Dit moment is net bezet. Kies een ander moment.";
+const CALENDAR_DOWN = "We kunnen de agenda nu niet bijwerken. Bel ons om uw afspraak vast te leggen.";
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
@@ -84,23 +88,15 @@ async function createMondayLead(data: LeadInput) {
   return result.create_item.id;
 }
 
-/** Mirror a booked visit into the Microsoft calendar. The Monday lead is the record, so a failure is logged, not returned. */
-async function mirrorToMicrosoft(data: LeadInput & { appointment: { date: string; time: string } }) {
-  if (!microsoftConfigured()) return;
-  try {
-    const start = brusselsToEpoch(data.appointment.date, data.appointment.time);
-    const details = [
-      `Telefoon: ${data.phone}`,
-      `E-mail: ${data.email}`,
-      `Gemeente: ${data.region || "-"}`,
-      `Type werken: ${data.service}`,
-      "",
-      data.message || "",
-    ].join("\n");
-    await createMicrosoftVisit(start, `Inspectie: ${data.name}`, details);
-  } catch (err) {
-    console.error("[Contact] Microsoft calendar not updated:", err);
-  }
+function visitDetails(data: LeadInput): string {
+  return [
+    `Telefoon: ${data.phone}`,
+    `E-mail: ${data.email}`,
+    `Gemeente: ${data.region || "-"}`,
+    `Type werken: ${data.service}`,
+    "",
+    data.message || "",
+  ].join("\n");
 }
 
 export async function POST(request: NextRequest) {
@@ -130,9 +126,19 @@ export async function POST(request: NextRequest) {
     }
 
     const data = result.data;
+    const lead: LeadInput = {
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      region: data.region ?? "",
+      service: data.service,
+      message: data.message ?? "",
+    };
 
-    // Optional appointment: it must be an offered slot that no calendar shows as busy.
-    let appointment: { date: string; time: string } | undefined;
+    // Optional visit. The calendar is the source of truth: the slot is checked,
+    // the calendar entry is created, then checked again, so two visitors
+    // can't both get the same time.
+    let visitId: string | undefined;
     if (data.appointmentDate || data.appointmentTime) {
       const { appointmentDate: date, appointmentTime: time } = data;
       if (!date || !time || !isBookableSlot(date, time)) {
@@ -142,42 +148,49 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      let busy;
       try {
-        busy = await busyForDates([date]);
+        const busy = await busyForDates([date]);
+        if (!isSlotFree(date, time, busy)) {
+          return NextResponse.json({ error: SLOT_TAKEN }, { status: 409 });
+        }
+
+        visitId = await createMicrosoftVisit(
+          brusselsToEpoch(date, time),
+          `Plaatsbezoek: ${data.name}`,
+          visitDetails(lead)
+        );
+
+        const after = await busyForDates([date]);
+        if (overlapCount(date, time, after) > 1) {
+          // Someone else took the same moment at the same time: give this one back.
+          await deleteMicrosoftVisit(visitId).catch((err) => console.error("[Contact] rollback failed:", err));
+          return NextResponse.json({ error: SLOT_TAKEN }, { status: 409 });
+        }
       } catch (err) {
-        // Can't verify the slot, so don't book it. The visitor is asked to call instead.
-        console.error("[Contact] availability check failed:", err);
-        return NextResponse.json(
-          { error: "We kunnen de agenda nu niet controleren." },
-          { status: 503 }
-        );
+        console.error("[Contact] calendar booking failed:", err);
+        if (visitId) await deleteMicrosoftVisit(visitId).catch(() => undefined);
+        return NextResponse.json({ error: CALENDAR_DOWN }, { status: 503 });
       }
-      if (!isSlotFree(date, time, busy)) {
-        return NextResponse.json(
-          { error: "Dit moment is net bezet. Kies een ander moment." },
-          { status: 409 }
-        );
-      }
-      appointment = { date, time };
+
+      lead.appointment = { date, time };
     }
 
-    const lead: LeadInput = {
-      name: data.name,
-      email: data.email,
-      phone: data.phone,
-      region: data.region ?? "",
-      service: data.service,
-      message: data.message ?? "",
-      appointment,
-    };
-    await createMondayLead(lead);
-    if (appointment) await mirrorToMicrosoft({ ...lead, appointment });
+    // The lead is written after the calendar entry. If it fails, the entry is removed again.
+    try {
+      await createMondayLead(lead);
+    } catch (err) {
+      if (visitId) await deleteMicrosoftVisit(visitId).catch(() => undefined);
+      throw err;
+    }
+
+    if (lead.appointment) {
+      await sendBookingEmails({ ...lead, appointment: lead.appointment });
+    }
 
     recordSubmission(ip);
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("[Contact] Monday error:", err);
+    console.error("[Contact] error:", err);
     return NextResponse.json(
       { error: "Er is een fout opgetreden. Probeer het opnieuw." },
       { status: 500 }

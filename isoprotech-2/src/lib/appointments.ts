@@ -40,6 +40,12 @@ export function isSlotFree(date: string, time: string, busy: BusyInterval[]): bo
   return busy.every((b) => b.end <= slot.start || b.start >= slot.end);
 }
 
+/** How many busy intervals overlap a visit at date/time. */
+export function overlapCount(date: string, time: string, busy: BusyInterval[]): number {
+  const slot = slotInterval(date, time);
+  return busy.filter((b) => b.end > slot.start && b.start < slot.end).length;
+}
+
 /** The one-hour interval a visit at date/time would occupy. */
 export function slotInterval(date: string, time: string): BusyInterval {
   const start = brusselsToEpoch(date, time);

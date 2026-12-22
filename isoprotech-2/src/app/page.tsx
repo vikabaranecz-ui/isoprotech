@@ -463,7 +463,7 @@ export default function HomePage() {
               </a>
             </div>
           </div>
-          <ContactForm />
+          <ContactForm withAppointment />
         </div>
       </section>
 
