@@ -100,7 +100,7 @@ async function createCalendarEvent(data: BookingPayload) {
   const endH = String(h + 1).padStart(2, "0");
   const endDT = `${data.date}T${endH}:${String(m).padStart(2, "0")}:00`;
 
-  await fetch(`https://graph.microsoft.com/v1.0/users/${userEmail}/events`, {
+  const res = await fetch(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(userEmail)}/events`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -112,6 +112,10 @@ async function createCalendarEvent(data: BookingPayload) {
       attendees: [{ emailAddress: { address: data.email, name: data.name }, type: "required" }],
     }),
   });
+  // Throw so the failure shows up in the logs (Promise.allSettled would otherwise hide it).
+  if (!res.ok) {
+    throw new Error(`Outlook event failed (${res.status}): ${await res.text()}`);
+  }
 }
 
 async function sendConfirmationEmail(data: BookingPayload) {
@@ -182,11 +186,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Ongeldige gegevens." }, { status: 400 });
     }
 
-    await Promise.allSettled([
+    const results = await Promise.allSettled([
       createMondayLead(data),
       createCalendarEvent(data),
       sendConfirmationEmail(data),
     ]);
+    const labels = ["Monday lead", "Outlook event", "Confirmation email"];
+    results.forEach((r, i) => {
+      if (r.status === "rejected") console.error(`[Booking] ${labels[i]} failed:`, r.reason);
+    });
 
     return NextResponse.json({ success: true });
   } catch (err) {

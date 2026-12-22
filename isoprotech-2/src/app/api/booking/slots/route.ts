@@ -1,9 +1,14 @@
 // src/app/api/booking/slots/route.ts
 // Returns available time slots for a given date.
+// Slot labels are Brussels wall-clock times (the business's local time).
 // If MICROSOFT_* env vars are set, real calendar busy slots are excluded.
 // Otherwise returns all business-hours slots.
 
 import { NextRequest, NextResponse } from "next/server";
+
+const TZ = "Europe/Brussels";
+const SLOT_MINUTES = 60;
+const MIN_NOTICE_MS = 30 * 60 * 1000;
 
 const BUSINESS_HOURS: Record<number, string[]> = {
   1: ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"], // Mon
@@ -14,6 +19,28 @@ const BUSINESS_HOURS: Record<number, string[]> = {
   6: ["09:00", "10:00", "11:00"],                                               // Sat
   // 0 = Sun: closed
 };
+
+/**
+ * Converts a Brussels wall-clock time (dateStr + "HH:MM") into the real UTC instant.
+ * Handles CET (+01:00) and CEST (+02:00) automatically.
+ */
+function brusselsToInstant(dateStr: string, time: string): Date {
+  const guess = new Date(`${dateStr}T${time}:00Z`); // treat as UTC first
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: TZ,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(guess);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const asIfUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  const offsetMs = asIfUtc - guess.getTime(); // Brussels offset at that moment
+  return new Date(guess.getTime() - offsetMs);
+}
 
 async function getMsGraphToken(): Promise<string | null> {
   const { MICROSOFT_TENANT_ID, MICROSOFT_CLIENT_ID, MICROSOFT_CLIENT_SECRET } = process.env;
@@ -36,35 +63,52 @@ async function getMsGraphToken(): Promise<string | null> {
   return json.access_token ?? null;
 }
 
-async function getBusySlots(dateStr: string): Promise<string[]> {
+async function getBusySlots(dateStr: string, slots: string[]): Promise<string[]> {
   const token = await getMsGraphToken();
   const userEmail = process.env.MICROSOFT_USER_EMAIL;
-  if (!token || !userEmail) return [];
+  if (!token || !userEmail || slots.length === 0) return [];
 
-  const start = `${dateStr}T00:00:00`;
-  const end = `${dateStr}T23:59:59`;
+  // Query the whole Brussels day, as UTC instants.
+  const dayStart = brusselsToInstant(dateStr, "00:00");
+  const dayEnd = brusselsToInstant(dateStr, "23:59");
+
+  const params = new URLSearchParams({
+    startDateTime: dayStart.toISOString(),
+    endDateTime: dayEnd.toISOString(),
+    $select: "start,end,showAs",
+  });
 
   const res = await fetch(
-    `https://graph.microsoft.com/v1.0/users/${userEmail}/calendarView?startDateTime=${start}&endDateTime=${end}&$select=start,end,showAs`,
-    { headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" } }
+    `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(userEmail)}/calendarView?${params}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        // Ask Graph to return times in UTC so they can be compared with our instants.
+        Prefer: 'outlook.timezone="UTC"',
+      },
+    }
   );
   const json = await res.json();
   if (!json.value) return [];
 
-  const busy: string[] = [];
+  // Pre-compute each slot's UTC interval once.
+  const slotIntervals = slots.map((slot) => {
+    const start = brusselsToInstant(dateStr, slot);
+    return { slot, start, end: new Date(start.getTime() + SLOT_MINUTES * 60 * 1000) };
+  });
+
+  const busy = new Set<string>();
   for (const event of json.value) {
     if (event.showAs === "free" || event.showAs === "workingElsewhere") continue;
-    // Mark slots that overlap with this event as busy
-    const evStart = new Date(event.start.dateTime + "Z");
-    const evEnd = new Date(event.end.dateTime + "Z");
-    for (const slot of Object.values(BUSINESS_HOURS).flat()) {
-      const [h, m] = slot.split(":").map(Number);
-      const slotDate = new Date(dateStr + "T" + slot + ":00");
-      const slotEnd = new Date(slotDate.getTime() + 60 * 60 * 1000);
-      if (slotDate < evEnd && slotEnd > evStart) busy.push(slot);
+    // With Prefer UTC, Graph returns e.g. "2026-12-22T08:00:00.0000000" (no offset) = UTC.
+    const evStart = new Date(event.start.dateTime.slice(0, 19) + "Z");
+    const evEnd = new Date(event.end.dateTime.slice(0, 19) + "Z");
+    for (const s of slotIntervals) {
+      if (s.start < evEnd && s.end > evStart) busy.add(s.slot);
     }
   }
-  return [...new Set(busy)];
+  return [...busy];
 }
 
 export async function GET(request: NextRequest) {
@@ -73,28 +117,22 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Invalid date" }, { status: 400 });
   }
 
-  const date = new Date(dateStr + "T12:00:00");
-  const dow = date.getDay(); // 0=Sun
+  // Noon UTC is the same calendar date in Brussels, so getUTCDay is safe here.
+  const dow = new Date(`${dateStr}T12:00:00Z`).getUTCDay(); // 0=Sun
   const allSlots = BUSINESS_HOURS[dow] ?? [];
 
   if (allSlots.length === 0) {
     return NextResponse.json({ slots: [] });
   }
 
-  // Filter out past slots for today
-  const today = new Date().toISOString().split("T")[0];
-  let slots = allSlots;
-  if (dateStr === today) {
-    const nowH = new Date().getHours();
-    const nowM = new Date().getMinutes();
-    slots = allSlots.filter((s) => {
-      const [h, m] = s.split(":").map(Number);
-      return h > nowH || (h === nowH && m > nowM + 30);
-    });
-  }
+  // Drop slots that start less than MIN_NOTICE_MS from now (works for any date, in real time).
+  const now = Date.now();
+  const futureSlots = allSlots.filter(
+    (s) => brusselsToInstant(dateStr, s).getTime() > now + MIN_NOTICE_MS
+  );
 
-  const busy: string[] = await getBusySlots(dateStr).catch(() => []);
-  const available = slots.filter((s) => !busy.includes(s));
+  const busy: string[] = await getBusySlots(dateStr, futureSlots).catch(() => []);
+  const available = futureSlots.filter((s) => !busy.includes(s));
 
   return NextResponse.json({ slots: available });
 }
