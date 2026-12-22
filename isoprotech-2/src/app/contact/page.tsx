@@ -1,7 +1,7 @@
 // src/app/contact/page.tsx
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/constants";
-import { ContactForm } from "@/components/forms/ContactForm";
+import { BookingWizard } from "@/components/forms/BookingWizard";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 
 export const metadata: Metadata = {
@@ -69,11 +69,10 @@ export default function ContactPage() {
             Contact
           </span>
           <h1 className="text-4xl font-extrabold text-white md:text-5xl mb-6">
-            Neem contact op
+            Gratis inspectie aanvragen
           </h1>
           <p className="text-lg text-white/60">
-            Vraag een gratis inspectie en vrijblijvende offerte aan. Wij
-            reageren binnen 24 uur.
+            Kies uw dienst, selecteer een datum en tijdstip en ontvang direct een bevestiging per e-mail.
           </p>
         </div>
       </section>
@@ -129,8 +128,8 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Form */}
-          <ContactForm />
+          {/* Booking wizard */}
+          <BookingWizard />
         </div>
       </section>
     </>
