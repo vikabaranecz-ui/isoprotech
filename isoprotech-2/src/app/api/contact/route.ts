@@ -1,15 +1,17 @@
 // src/app/api/contact/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { validateContactForm } from "@/lib/form";
-
-const MONDAY_API = "https://api.monday.com/v2";
-const BOARD_ID = process.env.MONDAY_BOARD_ID ?? "5094302330";
+import { isBookableSlot, toMondayDateTime } from "@/lib/appointments";
+import { COLUMN, LEADS_BOARD_ID, findBookedSlots, mondayRequest } from "@/lib/monday";
 
 const SERVICE_TO_MONDAY: Record<string, string> = {
   gevelwerken: "gevelwerken",
   dakwerken: "dakwerken",
   asbestverwijdering: "asbestverwijdering",
 };
+
+/** Index of the "Visit planned" label in the Detail status column. */
+const STATUS_VISIT_PLANNED = 15;
 
 const submissions = new Map<string, number[]>();
 const RATE_LIMIT = 3;
@@ -28,17 +30,17 @@ function recordSubmission(ip: string) {
   submissions.set(ip, history);
 }
 
-async function createMondayLead(data: {
+interface LeadInput {
   name: string;
   email: string;
   phone: string;
   region: string;
   service: string;
   message: string;
-}) {
-  const token = process.env.MONDAY_API_TOKEN;
-  if (!token) throw new Error("MONDAY_API_TOKEN not set");
+  appointment?: { date: string; time: string }; // Belgian local, validated before this point
+}
 
+async function createMondayLead(data: LeadInput) {
   const mondayService = SERVICE_TO_MONDAY[data.service];
   const today = new Date().toISOString().split("T")[0];
 
@@ -55,6 +57,15 @@ async function createMondayLead(data: {
     columnValues.dropdown_mm27rsb6 = { labels: [mondayService] };
   }
 
+  if (data.appointment) {
+    const { date, time } = data.appointment;
+    const [y, m, d] = date.split("-");
+    columnValues[COLUMN.appointment] = toMondayDateTime(date, time);
+    columnValues[COLUMN.actionType] = { labels: ["Visit"] };
+    columnValues[COLUMN.status] = { index: STATUS_VISIT_PLANNED };
+    columnValues[COLUMN.nextStep] = `Afspraak ingepland: ${d}-${m}-${y} om ${time}`;
+  }
+
   const query = `
     mutation ($boardId: ID!, $itemName: String!, $columnValues: JSON!) {
       create_item(board_id: $boardId, item_name: $itemName, column_values: $columnValues) {
@@ -63,25 +74,12 @@ async function createMondayLead(data: {
     }
   `;
 
-  const variables = {
-    boardId: BOARD_ID,
+  const result = await mondayRequest<{ create_item: { id: string } }>(query, {
+    boardId: LEADS_BOARD_ID,
     itemName: data.name,
     columnValues: JSON.stringify(columnValues),
-  };
-
-  const res = await fetch(MONDAY_API, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: token,
-      "API-Version": "2024-01",
-    },
-    body: JSON.stringify({ query, variables }),
   });
-
-  const json = await res.json();
-  if (json.errors?.length) throw new Error(json.errors[0].message);
-  return json.data.create_item.id;
+  return result.create_item.id;
 }
 
 export async function POST(request: NextRequest) {
@@ -112,6 +110,27 @@ export async function POST(request: NextRequest) {
 
     const data = result.data;
 
+    // Optional appointment: it must be an offered slot that nobody has taken yet.
+    let appointment: LeadInput["appointment"];
+    if (data.appointmentDate || data.appointmentTime) {
+      const { appointmentDate: date, appointmentTime: time } = data;
+      const slotTaken = `${date} ${time}`;
+      if (!date || !time || !isBookableSlot(date, time)) {
+        return NextResponse.json(
+          { error: "Dit moment is niet (meer) beschikbaar. Kies een ander moment." },
+          { status: 409 }
+        );
+      }
+      const booked = await findBookedSlots([date]);
+      if (booked.has(slotTaken)) {
+        return NextResponse.json(
+          { error: "Dit moment is net bezet. Kies een ander moment." },
+          { status: 409 }
+        );
+      }
+      appointment = { date, time };
+    }
+
     await createMondayLead({
       name: data.name,
       email: data.email,
@@ -119,6 +138,7 @@ export async function POST(request: NextRequest) {
       region: data.region ?? "",
       service: data.service,
       message: data.message ?? "",
+      appointment,
     });
 
     recordSubmission(ip);

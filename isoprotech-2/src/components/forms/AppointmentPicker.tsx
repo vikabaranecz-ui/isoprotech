@@ -1,0 +1,126 @@
+// src/components/forms/AppointmentPicker.tsx
+"use client";
+
+import { useEffect, useState } from "react";
+
+interface Slot {
+  time: string;
+  available: boolean;
+}
+
+interface Day {
+  date: string;
+  label: string;
+  slots: Slot[];
+}
+
+export interface AppointmentValue {
+  date: string; // "YYYY-MM-DD" or ""
+  time: string; // "HH:MM" or ""
+}
+
+interface AppointmentPickerProps {
+  value: AppointmentValue;
+  onChange: (value: AppointmentValue) => void;
+  /** Change this to reload availability, e.g. after a slot was taken. */
+  refreshKey: number;
+}
+
+/** Optional visit booking inside the contact form: pick a day, then a free time. */
+export function AppointmentPicker({ value, onChange, refreshKey }: AppointmentPickerProps) {
+  const [days, setDays] = useState<Day[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setDays(null);
+    fetch("/api/appointments", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((json: { days: Day[] }) => {
+        if (!cancelled) setDays(json.days);
+      })
+      .catch(() => {
+        if (!cancelled) setDays([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey]);
+
+  // Still loading, or nothing can be booked right now: the form works without it.
+  if (days === null) {
+    return <p className="mb-4 text-xs text-gray-400">Beschikbare momenten laden...</p>;
+  }
+  if (days.length === 0) return null;
+
+  const selectedDay = days.find((d) => d.date === value.date);
+
+  return (
+    <div className="mb-5">
+      <p className="block text-sm font-medium text-gray-700 mb-1.5">
+        Afspraak inplannen <span className="text-gray-400 font-normal">(optioneel)</span>
+      </p>
+
+      <div className="flex flex-wrap gap-2 mb-3">
+        {days.map((day) => {
+          const selected = day.date === value.date;
+          return (
+            <button
+              key={day.date}
+              type="button"
+              onClick={() => onChange({ date: day.date, time: "" })}
+              aria-pressed={selected}
+              className={`px-3 py-2 rounded-xl border text-xs font-medium transition ${
+                selected
+                  ? "border-teal-700 bg-teal-700 text-white"
+                  : "border-gray-200 bg-white text-gray-700 hover:border-teal-300"
+              }`}
+            >
+              {day.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {selectedDay && (
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+          {selectedDay.slots.map((slot) => {
+            const selected = slot.time === value.time;
+            return (
+              <button
+                key={slot.time}
+                type="button"
+                disabled={!slot.available}
+                onClick={() => onChange({ date: selectedDay.date, time: slot.time })}
+                aria-pressed={selected}
+                className={`py-2 rounded-xl border text-sm font-medium transition ${
+                  !slot.available
+                    ? "border-gray-100 bg-gray-50 text-gray-300 line-through cursor-not-allowed"
+                    : selected
+                      ? "border-orange-400 bg-orange-400 text-white"
+                      : "border-gray-200 bg-white text-gray-700 hover:border-orange-300"
+                }`}
+              >
+                {slot.time}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {value.date && value.time && selectedDay && (
+        <div className="mt-3 flex items-center justify-between text-xs text-gray-600">
+          <span>
+            Gekozen: <span className="font-semibold text-teal-800">{selectedDay.label} om {value.time}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => onChange({ date: "", time: "" })}
+            className="text-teal-700 underline"
+          >
+            Wissen
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

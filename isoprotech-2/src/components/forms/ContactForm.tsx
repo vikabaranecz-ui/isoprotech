@@ -9,6 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { contactFormSchema, type ContactFormData } from "@/lib/form";
 import { track } from "@/lib/tracking";
 import { BRAND } from "@/lib/constants";
+import { AppointmentPicker } from "@/components/forms/AppointmentPicker";
 
 interface ContactFormProps {
   defaultService?: ContactFormData["service"];
@@ -25,9 +26,31 @@ const SERVICE_LABELS: Record<string, string> = {
   anders: "Anders / meerdere diensten",
 };
 
+/**
+ * Save the lead (and chosen appointment) in Monday via /api/contact.
+ * Returns "slot-taken" when the chosen time is no longer free, so the visitor
+ * can pick another. Any other failure is logged and does not block the form:
+ * the Formspree email still carries the details.
+ */
+async function registerLead(data: ContactFormData): Promise<"ok" | "slot-taken"> {
+  try {
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (res.status === 409) return "slot-taken";
+    if (!res.ok) console.error("[ContactForm] Monday lead not created:", res.status);
+  } catch (err) {
+    console.error("[ContactForm] Monday lead request failed:", err);
+  }
+  return "ok";
+}
+
 export function ContactForm({ defaultService, compact, hideService }: ContactFormProps) {
   const [formState, setFormState] = useState<FormState>("idle");
   const [serverError, setServerError] = useState<string>("");
+  const [availabilityKey, setAvailabilityKey] = useState(0);
   const fsSubmit = useSubmit("mqeoygea");
   const router = useRouter();
 
@@ -36,6 +59,8 @@ export function ContactForm({ defaultService, compact, hideService }: ContactFor
     handleSubmit,
     formState: { errors },
     reset,
+    setValue,
+    watch,
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),
     defaultValues: {
@@ -45,15 +70,30 @@ export function ContactForm({ defaultService, compact, hideService }: ContactFor
       region: "",
       service: defaultService || undefined,
       message: "",
+      appointmentDate: "",
+      appointmentTime: "",
       privacy: false as unknown as true,
       website: "",
     },
   });
 
+  const appointmentDate = watch("appointmentDate");
+  const appointmentTime = watch("appointmentTime");
+
   async function onSubmit(data: ContactFormData) {
     setFormState("submitting");
     setServerError("");
     try {
+      // Lead first: it checks the chosen appointment slot before anything is sent.
+      if ((await registerLead(data)) === "slot-taken") {
+        setValue("appointmentDate", "");
+        setValue("appointmentTime", "");
+        setAvailabilityKey((k) => k + 1);
+        setFormState("error");
+        setServerError("Dit moment is net bezet of niet meer beschikbaar. Kies a.u.b. een ander moment.");
+        return;
+      }
+
       const result = await fsSubmit({
         name: data.name,
         email: data.email,
@@ -61,6 +101,7 @@ export function ContactForm({ defaultService, compact, hideService }: ContactFor
         region: data.region || "",
         service: SERVICE_LABELS[data.service] ?? data.service,
         message: data.message || "",
+        appointment: data.appointmentDate ? `${data.appointmentDate} ${data.appointmentTime}` : "",
         _subject: `Aanvraag: ${SERVICE_LABELS[data.service] ?? data.service} – ${data.name}`,
       } as Parameters<typeof fsSubmit>[0]);
 
@@ -206,6 +247,16 @@ export function ContactForm({ defaultService, compact, hideService }: ContactFor
           />
         </div>
       )}
+
+      {/* Appointment */}
+      <AppointmentPicker
+        value={{ date: appointmentDate, time: appointmentTime }}
+        onChange={({ date, time }) => {
+          setValue("appointmentDate", date);
+          setValue("appointmentTime", time);
+        }}
+        refreshKey={availabilityKey}
+      />
 
       {/* Privacy */}
       <div className="mb-5">
