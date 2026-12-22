@@ -13,8 +13,18 @@ const SERVICE_TO_MONDAY: Record<string, string> = {
   asbestverwijdering: "asbestverwijdering",
 };
 
-/** Index of the "Visit planned" label in the Detail status column. */
-const STATUS_VISIT_PLANNED = 15;
+/** Labels set on the Leads board when a visit is booked. */
+const STATUS_VISIT_PLANNED = "Visit planned"; // "Detail status" label
+const LEAD_SOURCE_WEB = "Web"; // "Lead Source" label for website submissions
+
+/** Monday's phone column accepts digits only. Normalise a Belgian number to "32…". */
+function toBelgianPhone(raw: string): string {
+  let d = raw.replace(/\D/g, "");
+  if (d.startsWith("0032")) d = d.slice(2);
+  else if (d.startsWith("0")) d = "32" + d.slice(1);
+  else if (!d.startsWith("32")) d = "32" + d;
+  return d;
+}
 
 const submissions = new Map<string, number[]>();
 const RATE_LIMIT = 3;
@@ -52,11 +62,11 @@ async function createMondayLead(data: LeadInput) {
 
   const columnValues: Record<string, unknown> = {
     lead_email: { email: data.email, text: data.email },
-    lead_phone: { phone: data.phone, countryShortName: "BE" },
+    lead_phone: { phone: toBelgianPhone(data.phone), countryShortName: "BE" },
     text_mm27fswx: data.region,
     text_mm27ak9k: data.message || "",
     date_mm2ez375: { date: today },
-    color_mkyb8krc: { index: 105 },
+    color_mkyb8krc: { label: LEAD_SOURCE_WEB },
   };
 
   if (mondayService) {
@@ -68,7 +78,7 @@ async function createMondayLead(data: LeadInput) {
     const [y, m, d] = date.split("-");
     columnValues[COLUMN.appointment] = toMondayDateTime(date, time);
     columnValues[COLUMN.actionType] = { labels: ["Visit"] };
-    columnValues[COLUMN.status] = { index: STATUS_VISIT_PLANNED };
+    columnValues[COLUMN.status] = { label: STATUS_VISIT_PLANNED };
     columnValues[COLUMN.nextStep] = `Afspraak ingepland: ${d}-${m}-${y} om ${time}`;
   }
 
