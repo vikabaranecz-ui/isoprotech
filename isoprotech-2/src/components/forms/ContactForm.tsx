@@ -28,11 +28,12 @@ const SERVICE_LABELS: Record<string, string> = {
 
 /**
  * Save the lead (and chosen appointment) in Monday via /api/contact.
- * Returns "slot-taken" when the chosen time is no longer free, so the visitor
- * can pick another. Any other failure is logged and does not block the form:
- * the Formspree email still carries the details.
+ * "slot-taken": the chosen time is no longer free, so the visitor picks another.
+ * "unavailable": the calendars could not be checked, so no time is booked online.
+ * Any other failure is logged and does not block the form: the Formspree email
+ * still carries the details.
  */
-async function registerLead(data: ContactFormData): Promise<"ok" | "slot-taken"> {
+async function registerLead(data: ContactFormData): Promise<"ok" | "slot-taken" | "unavailable"> {
   try {
     const res = await fetch("/api/contact", {
       method: "POST",
@@ -40,6 +41,7 @@ async function registerLead(data: ContactFormData): Promise<"ok" | "slot-taken">
       body: JSON.stringify(data),
     });
     if (res.status === 409) return "slot-taken";
+    if (res.status === 503) return "unavailable";
     if (!res.ok) console.error("[ContactForm] Monday lead not created:", res.status);
   } catch (err) {
     console.error("[ContactForm] Monday lead request failed:", err);
@@ -85,12 +87,18 @@ export function ContactForm({ defaultService, compact, hideService }: ContactFor
     setServerError("");
     try {
       // Lead first: it checks the chosen appointment slot before anything is sent.
-      if ((await registerLead(data)) === "slot-taken") {
+      const lead = await registerLead(data);
+      if (lead === "slot-taken") {
         setValue("appointmentDate", "");
         setValue("appointmentTime", "");
         setAvailabilityKey((k) => k + 1);
         setFormState("error");
         setServerError("Dit moment is net bezet of niet meer beschikbaar. Kies a.u.b. een ander moment.");
+        return;
+      }
+      if (lead === "unavailable") {
+        setFormState("error");
+        setServerError(`We kunnen de agenda nu niet controleren. Bel ons op ${BRAND.phoneDisplay} om uw afspraak vast te leggen.`);
         return;
       }
 

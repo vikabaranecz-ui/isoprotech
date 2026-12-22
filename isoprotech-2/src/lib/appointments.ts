@@ -11,21 +11,25 @@ const WINDOW_DAYS = 14;
 const WEEKDAY_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
 const SATURDAY_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00"];
 
-/** Length of one visit. A booking blocks every slot it overlaps. */
-const VISIT_MINUTES = 60;
+/** Length of one visit. A busy time blocks every slot it overlaps. */
+export const VISIT_MS = 60 * 60_000;
 
-function toMinutes(time: string): number {
-  const [h, m] = time.split(":").map(Number);
-  return h * 60 + m;
+/** A period in epoch milliseconds that a visit cannot overlap. */
+export interface BusyInterval {
+  start: number;
+  end: number;
 }
 
-/** True when a visit at `time` overlaps none of the already booked times on that day. */
-export function isSlotFree(time: string, bookedTimes: string[]): boolean {
-  const start = toMinutes(time);
-  return bookedTimes.every((booked) => {
-    const bookedStart = toMinutes(booked);
-    return bookedStart + VISIT_MINUTES <= start || bookedStart >= start + VISIT_MINUTES;
-  });
+/** True when a one-hour visit at date/time overlaps none of the busy intervals. */
+export function isSlotFree(date: string, time: string, busy: BusyInterval[]): boolean {
+  const slot = slotInterval(date, time);
+  return busy.every((b) => b.end <= slot.start || b.start >= slot.end);
+}
+
+/** The one-hour interval a visit at date/time would occupy. */
+export function slotInterval(date: string, time: string): BusyInterval {
+  const start = brusselsToEpoch(date, time);
+  return { start, end: start + VISIT_MS };
 }
 
 /** Start times for a 1-hour visit. Sunday: closed. */
@@ -135,12 +139,23 @@ export function isBookableSlot(date: string, time: string, now?: Date): boolean 
   return appointmentDays(now).some((d) => d.date === date && d.slots.includes(time));
 }
 
-/** Convert a Belgian local date and time to the UTC pair Monday stores. */
-export function toMondayDateTime(date: string, time: string): { date: string; time: string } {
+/** A Belgian local date and time as epoch milliseconds. */
+export function brusselsToEpoch(date: string, time: string): number {
   const [y, m, d] = date.split("-").map(Number);
   const [hh, mm] = time.split(":").map(Number);
   const localAsUtc = Date.UTC(y, m - 1, d, hh, mm);
-  const utc = localAsUtc - offsetMs(localAsUtc - offsetMs(localAsUtc));
-  const iso = new Date(utc).toISOString();
+  return localAsUtc - offsetMs(localAsUtc - offsetMs(localAsUtc));
+}
+
+/** Convert a Belgian local date and time to the UTC pair Monday stores. */
+export function toMondayDateTime(date: string, time: string): { date: string; time: string } {
+  const iso = new Date(brusselsToEpoch(date, time)).toISOString();
   return { date: iso.slice(0, 10), time: iso.slice(11, 19) };
 }
+
+/** Epoch milliseconds of the midnight that starts a Belgian calendar day. */
+export function dayStart(date: string): number {
+  return brusselsToEpoch(date, "00:00");
+}
+
+export const DAY_MS = 86_400_000;

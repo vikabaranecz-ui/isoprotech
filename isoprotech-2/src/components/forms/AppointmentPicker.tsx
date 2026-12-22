@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BRAND } from "@/lib/constants";
 
 interface Slot {
   time: string;
@@ -34,26 +35,40 @@ interface AppointmentPickerProps {
 /** Optional visit booking inside the contact form: pick a day, then a free time. */
 export function AppointmentPicker({ value, onChange, refreshKey }: AppointmentPickerProps) {
   const [days, setDays] = useState<Day[] | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setDays(null);
+    setUnavailable(false);
     fetch("/api/appointments", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
       .then((json: { days: Day[] }) => {
         if (!cancelled) setDays(json.days);
       })
       .catch(() => {
-        if (!cancelled) setDays([]);
+        // Calendars can't be checked: say so and point to the phone.
+        if (!cancelled) {
+          setDays([]);
+          setUnavailable(true);
+        }
       });
     return () => {
       cancelled = true;
     };
   }, [refreshKey]);
 
-  // Still loading, or nothing can be booked right now: the form works without it.
   if (days === null) {
     return <p className="mb-4 text-xs text-gray-400">Beschikbare momenten laden...</p>;
+  }
+  if (unavailable) {
+    return (
+      <p className="mb-5 rounded-xl bg-gray-50 p-3 text-sm text-gray-600" role="status">
+        Online een afspraak plannen lukt nu niet. Bel ons op{" "}
+        <a href={`tel:${BRAND.phone}`} className="font-semibold text-teal-800 underline">{BRAND.phoneDisplay}</a>
+        {" "}of probeer het later opnieuw.
+      </p>
+    );
   }
   if (days.length === 0) return null;
 

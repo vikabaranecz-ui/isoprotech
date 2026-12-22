@@ -2,6 +2,8 @@
 // Server-side access to the Monday Leads board. Used by the contact and
 // appointment API routes only — the token never reaches the browser.
 
+import { slotInterval, type BusyInterval } from "@/lib/appointments";
+
 export const MONDAY_API = "https://api.monday.com/v2";
 export const LEADS_BOARD_ID = process.env.MONDAY_BOARD_ID ?? "5094302330";
 
@@ -34,12 +36,12 @@ export async function mondayRequest<T>(query: string, variables: Record<string, 
 }
 
 /**
- * The times already booked on the board, per date: { "2027-01-04": ["10:00"] }.
- * Times are Belgian local. Date-only entries (calls, emails) are not bookings.
+ * Visits already booked on the board, as one-hour busy intervals.
+ * Date-only entries (calls, emails) are not bookings and are skipped.
  */
-export async function findBookedTimes(dates: string[]): Promise<Map<string, string[]>> {
-  const booked = new Map<string, string[]>();
-  if (dates.length === 0) return booked;
+export async function findBookedIntervals(dates: string[]): Promise<BusyInterval[]> {
+  const busy: BusyInterval[] = [];
+  if (dates.length === 0) return busy;
 
   const query = `
     query ($boardId: ID!, $dates: [String]!) {
@@ -58,9 +60,7 @@ export async function findBookedTimes(dates: string[]): Promise<Map<string, stri
     const text = item.column_values[0]?.text ?? "";
     const [date, time] = text.split(" ");
     if (!date || !time) continue;
-    const times = booked.get(date) ?? [];
-    times.push(time.slice(0, 5));
-    booked.set(date, times);
+    busy.push(slotInterval(date, time.slice(0, 5)));
   }
-  return booked;
+  return busy;
 }

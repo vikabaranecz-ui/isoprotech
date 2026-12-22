@@ -1,8 +1,10 @@
 // src/app/api/contact/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { validateContactForm } from "@/lib/form";
-import { isBookableSlot, isSlotFree, toMondayDateTime } from "@/lib/appointments";
-import { COLUMN, LEADS_BOARD_ID, findBookedTimes, mondayRequest } from "@/lib/monday";
+import { brusselsToEpoch, isBookableSlot, isSlotFree, toMondayDateTime } from "@/lib/appointments";
+import { busyForDates } from "@/lib/availability";
+import { COLUMN, LEADS_BOARD_ID, mondayRequest } from "@/lib/monday";
+import { createMicrosoftVisit, microsoftConfigured } from "@/lib/microsoft";
 
 const SERVICE_TO_MONDAY: Record<string, string> = {
   gevelwerken: "gevelwerken",
@@ -82,6 +84,25 @@ async function createMondayLead(data: LeadInput) {
   return result.create_item.id;
 }
 
+/** Mirror a booked visit into the Microsoft calendar. The Monday lead is the record, so a failure is logged, not returned. */
+async function mirrorToMicrosoft(data: LeadInput & { appointment: { date: string; time: string } }) {
+  if (!microsoftConfigured()) return;
+  try {
+    const start = brusselsToEpoch(data.appointment.date, data.appointment.time);
+    const details = [
+      `Telefoon: ${data.phone}`,
+      `E-mail: ${data.email}`,
+      `Gemeente: ${data.region || "-"}`,
+      `Type werken: ${data.service}`,
+      "",
+      data.message || "",
+    ].join("\n");
+    await createMicrosoftVisit(start, `Inspectie: ${data.name}`, details);
+  } catch (err) {
+    console.error("[Contact] Microsoft calendar not updated:", err);
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const ip =
@@ -110,8 +131,8 @@ export async function POST(request: NextRequest) {
 
     const data = result.data;
 
-    // Optional appointment: it must be an offered slot that nobody has taken yet.
-    let appointment: LeadInput["appointment"];
+    // Optional appointment: it must be an offered slot that no calendar shows as busy.
+    let appointment: { date: string; time: string } | undefined;
     if (data.appointmentDate || data.appointmentTime) {
       const { appointmentDate: date, appointmentTime: time } = data;
       if (!date || !time || !isBookableSlot(date, time)) {
@@ -120,8 +141,19 @@ export async function POST(request: NextRequest) {
           { status: 409 }
         );
       }
-      const booked = await findBookedTimes([date]);
-      if (!isSlotFree(time, booked.get(date) ?? [])) {
+
+      let busy;
+      try {
+        busy = await busyForDates([date]);
+      } catch (err) {
+        // Can't verify the slot, so don't book it. The visitor is asked to call instead.
+        console.error("[Contact] availability check failed:", err);
+        return NextResponse.json(
+          { error: "We kunnen de agenda nu niet controleren." },
+          { status: 503 }
+        );
+      }
+      if (!isSlotFree(date, time, busy)) {
         return NextResponse.json(
           { error: "Dit moment is net bezet. Kies een ander moment." },
           { status: 409 }
@@ -130,7 +162,7 @@ export async function POST(request: NextRequest) {
       appointment = { date, time };
     }
 
-    await createMondayLead({
+    const lead: LeadInput = {
       name: data.name,
       email: data.email,
       phone: data.phone,
@@ -138,7 +170,9 @@ export async function POST(request: NextRequest) {
       service: data.service,
       message: data.message ?? "",
       appointment,
-    });
+    };
+    await createMondayLead(lead);
+    if (appointment) await mirrorToMicrosoft({ ...lead, appointment });
 
     recordSubmission(ip);
     return NextResponse.json({ success: true });
