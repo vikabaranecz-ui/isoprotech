@@ -170,7 +170,8 @@ def main():
     chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     repo = os.getenv("GITHUB_REPOSITORY", "").strip()
     run_id = os.getenv("GITHUB_RUN_ID", "").strip()
-    claude_outcome = os.getenv("CLAUDE_OUTCOME", "unknown").strip()
+    report_outcome = os.getenv("REPORT_OUTCOME", "unknown").strip()
+    failure_reason = os.getenv("FAILURE_REASON", "").strip()
     evidence_ready = os.getenv("EVIDENCE_READY", "").strip().lower()
     evidence_reason = os.getenv("EVIDENCE_REASON", "").strip()
     evidence_warning = os.getenv("EVIDENCE_WARNING", "").strip()
@@ -190,15 +191,16 @@ def main():
         send_telegram(
             token,
             chat_id,
-            f"⚠️ ISOPROTECH SEO — {today}\nGoogle-дані недоступні. Claude НЕ запускався, витрата API: $0.\nПричина: {reason}\nНа сайті нічого не змінено.\nПеревірити: {run_url}",
+            f"⚠️ ISOPROTECH SEO — {today}\nGoogle-дані недоступні.\nПричина: {reason}\nНа сайті нічого не змінено.\nПеревірити: {run_url}",
         )
         return 0
 
-    if claude_outcome != "success":
+    if report_outcome != "success":
+        failure_line = f"Причина: {failure_reason}\n" if failure_reason else ""
         send_telegram(
             token,
             chat_id,
-            f"⚠️ ISOPROTECH SEO — {today}\nClaude не завершив ranking sprint, тому звіт/PR не створено і на сайті нічого не змінено.\nСтатус Claude: {claude_outcome.upper()}.\nПеревірити: {run_url}",
+            f"⚠️ ISOPROTECH SEO — {today}\nНе вдалося завершити автоматичний SEO-звіт. Перевір наявні звіти та зміни в GitHub.\nСтатус звіту: {report_outcome.upper()}.\n{failure_line}Перевірити: {run_url}",
         )
         return 0
 
@@ -207,7 +209,7 @@ def main():
         send_telegram(
             token,
             chat_id,
-            f"⚠️ ISOPROTECH SEO — {today}\nClaude завершився, але weekly-звіт не знайдено. На сайті автоматично нічого не вважаємо опублікованим.\nПеревірити: {run_url}",
+            f"⚠️ ISOPROTECH SEO — {today}\nЗбір даних завершено, але weekly-звіт не знайдено. На сайті автоматично нічого не вважаємо опублікованим.\nПеревірити: {run_url}",
         )
         return 0
 

@@ -506,6 +506,8 @@ export const blogPosts: BlogPost[] = [
       { type: "text", content: "Wat u eerst isoleert, hangt af van de huidige isolatie, de staat van het dak en de gevel, uw budget en eventuele renovatieplannen. Een slecht geïsoleerd dak kan een logische eerste stap zijn, maar een gevel met grote warmteverliezen kan meer prioriteit krijgen. Een gecombineerde aanpak kan uitvoeringsvoordelen bieden, maar laat de kosten en technische haalbaarheid per woning beoordelen." },
       { type: "heading", content: "Is dakisolatie of gevelisolatie rendabel?" },
       { type: "text", content: "Er bestaat geen vaste terugverdientijd voor dak- of gevelisolatie. De mogelijke besparing hangt onder meer af van de bestaande isolatie, de verwarmingsinstallatie, energieprijzen, het uitgevoerde werk en het werkelijke verbruik. Vraag daarom een berekening op maat in plaats van uit te gaan van een algemeen aantal jaren. Benieuwd wat dat concreet betekent voor uw woning? Bekijk onze richtprijzen voor dakisolatie en gevelisolatie, of vraag meteen een gratis inspectie aan voor een exacte inschatting." },
+      { type: "heading", content: "Uw huis voorbereiden op de winter" },
+      { type: "text", content: "Nu de verwarming structureel aan staat, is dit het moment om warmteverlies aan te pakken in plaats van enkel de thermostaat hoger te zetten. Een ongeïsoleerd dak is verantwoordelijk voor 25 tot 30% van het totale warmteverlies van een woning, buitenmuren voor nog eens 20 tot 25%. Wie nu structureel isoleert, profiteert nog deze winter van een stabieler binnenklimaat, in plaats van elk jaar opnieuw hogere verwarmingskosten te accepteren." },
       { type: "heading", content: "Wat kunt u nu doen?" },
       { type: "text", content: "Twijfelt u of uw warmteverlies via het dak, de gevel of beide loopt? Tijdens de gratis inspectie van ISOPROTECH brengen wij in kaart waar uw woning het meeste warmte verliest en welke ingreep het grootste verschil maakt — met een duidelijke offerte en 10 jaar garantie, in Antwerpen en de ruime regio." },
     ],
@@ -527,6 +529,12 @@ export function getRelatedPosts(slug: string): BlogPost[] {
   const post = getBlogPostBySlug(slug);
   if (!post) return [];
   return post.relatedSlugs
+    .map((s) => getBlogPostBySlug(s))
+    .filter(Boolean) as BlogPost[];
+}
+
+export function getPostsBySlugs(slugs: string[]): BlogPost[] {
+  return slugs
     .map((s) => getBlogPostBySlug(s))
     .filter(Boolean) as BlogPost[];
 }
