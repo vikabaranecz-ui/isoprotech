@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/constants";
 import { BookingWizard } from "@/components/forms/BookingWizard";
+import { CalendlyEmbed } from "@/components/forms/CalendlyEmbed";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 
 export const metadata: Metadata = {
@@ -128,8 +129,12 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Booking wizard */}
-          <BookingWizard />
+          {/* Booking calendar: Calendly when configured, otherwise the built-in wizard */}
+          {process.env.NEXT_PUBLIC_CALENDLY_URL ? (
+            <CalendlyEmbed url={process.env.NEXT_PUBLIC_CALENDLY_URL} />
+          ) : (
+            <BookingWizard />
+          )}
         </div>
       </section>
     </>
