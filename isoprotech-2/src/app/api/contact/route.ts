@@ -1,8 +1,8 @@
 // src/app/api/contact/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { validateContactForm } from "@/lib/form";
-import { isBookableSlot, toMondayDateTime } from "@/lib/appointments";
-import { COLUMN, LEADS_BOARD_ID, findBookedSlots, mondayRequest } from "@/lib/monday";
+import { isBookableSlot, isSlotFree, toMondayDateTime } from "@/lib/appointments";
+import { COLUMN, LEADS_BOARD_ID, findBookedTimes, mondayRequest } from "@/lib/monday";
 
 const SERVICE_TO_MONDAY: Record<string, string> = {
   gevelwerken: "gevelwerken",
@@ -114,15 +114,14 @@ export async function POST(request: NextRequest) {
     let appointment: LeadInput["appointment"];
     if (data.appointmentDate || data.appointmentTime) {
       const { appointmentDate: date, appointmentTime: time } = data;
-      const slotTaken = `${date} ${time}`;
       if (!date || !time || !isBookableSlot(date, time)) {
         return NextResponse.json(
           { error: "Dit moment is niet (meer) beschikbaar. Kies een ander moment." },
           { status: 409 }
         );
       }
-      const booked = await findBookedSlots([date]);
-      if (booked.has(slotTaken)) {
+      const booked = await findBookedTimes([date]);
+      if (!isSlotFree(time, booked.get(date) ?? [])) {
         return NextResponse.json(
           { error: "Dit moment is net bezet. Kies een ander moment." },
           { status: 409 }

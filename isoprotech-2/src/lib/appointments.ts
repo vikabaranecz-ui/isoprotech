@@ -11,6 +11,23 @@ const WINDOW_DAYS = 14;
 const WEEKDAY_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
 const SATURDAY_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00"];
 
+/** Length of one visit. A booking blocks every slot it overlaps. */
+const VISIT_MINUTES = 60;
+
+function toMinutes(time: string): number {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** True when a visit at `time` overlaps none of the already booked times on that day. */
+export function isSlotFree(time: string, bookedTimes: string[]): boolean {
+  const start = toMinutes(time);
+  return bookedTimes.every((booked) => {
+    const bookedStart = toMinutes(booked);
+    return bookedStart + VISIT_MINUTES <= start || bookedStart >= start + VISIT_MINUTES;
+  });
+}
+
 /** Start times for a 1-hour visit. Sunday: closed. */
 function slotsFor(weekday: number): string[] {
   if (weekday >= 1 && weekday <= 5) return WEEKDAY_SLOTS;

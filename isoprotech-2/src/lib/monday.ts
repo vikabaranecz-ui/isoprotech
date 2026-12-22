@@ -33,9 +33,13 @@ export async function mondayRequest<T>(query: string, variables: Record<string, 
   return json.data as T;
 }
 
-/** Which of these Belgian-local "YYYY-MM-DD HH:MM" slots are already taken on the board. */
-export async function findBookedSlots(dates: string[]): Promise<Set<string>> {
-  if (dates.length === 0) return new Set();
+/**
+ * The times already booked on the board, per date: { "2027-01-04": ["10:00"] }.
+ * Times are Belgian local. Date-only entries (calls, emails) are not bookings.
+ */
+export async function findBookedTimes(dates: string[]): Promise<Map<string, string[]>> {
+  const booked = new Map<string, string[]>();
+  if (dates.length === 0) return booked;
 
   const query = `
     query ($boardId: ID!, $dates: [String]!) {
@@ -50,12 +54,13 @@ export async function findBookedSlots(dates: string[]): Promise<Set<string>> {
   };
   const data = await mondayRequest<Result>(query, { boardId: LEADS_BOARD_ID, dates });
 
-  const booked = new Set<string>();
   for (const item of data.items_page_by_column_values.items) {
-    // Date-only entries (calls, emails) have no time and don't block a slot.
     const text = item.column_values[0]?.text ?? "";
     const [date, time] = text.split(" ");
-    if (date && time) booked.add(`${date} ${time.slice(0, 5)}`);
+    if (!date || !time) continue;
+    const times = booked.get(date) ?? [];
+    times.push(time.slice(0, 5));
+    booked.set(date, times);
   }
   return booked;
 }
