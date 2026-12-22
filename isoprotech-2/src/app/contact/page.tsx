@@ -1,7 +1,7 @@
 // src/app/contact/page.tsx
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/constants";
-import { ContactForm } from "@/components/forms/ContactForm";
+import { BookingWizard } from "@/components/forms/BookingWizard";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 
 export const metadata: Metadata = {
@@ -130,7 +130,7 @@ export default function ContactPage() {
           </div>
 
           {/* Form */}
-          <ContactForm withAppointment />
+          <BookingWizard />
         </div>
       </section>
     </>

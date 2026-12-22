@@ -8,7 +8,7 @@ import { reviews } from "@/content/reviews";
 import { cities } from "@/content/cities";
 import { blogPosts } from "@/content/blog";
 import { BRAND, PHOTOS, VIDEOS } from "@/lib/constants";
-import { ContactForm } from "@/components/forms/ContactForm";
+import { BookingWizard } from "@/components/forms/BookingWizard";
 import { ProjectSlider } from "@/components/ProjectSlider";
 
 export const metadata: Metadata = {
@@ -463,7 +463,7 @@ export default function HomePage() {
               </a>
             </div>
           </div>
-          <ContactForm withAppointment />
+          <BookingWizard />
         </div>
       </section>
 
