@@ -8,8 +8,22 @@ export const APPOINTMENT_TZ = "Europe/Brussels";
 /** How many days ahead visitors can book (starting tomorrow). */
 const WINDOW_DAYS = 14;
 
+/** Start times per weekday, matching the Calendly working hours (Mon–Fri 09:00–17:00, Wed until 12:00, Sat and Sun closed). */
 const WEEKDAY_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
-const SATURDAY_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00"];
+const WEDNESDAY_SLOTS = ["09:00", "10:00", "11:00"];
+
+/**
+ * Days closed on top of the public holidays: the Calendly date-specific
+ * closures, inclusive, "YYYY-MM-DD". Keep in sync with Calendly.
+ */
+const CLOSED_RANGES: [string, string][] = [
+  ["2026-12-22", "2026-12-31"],
+  ["2027-01-01", "2027-01-02"],
+];
+
+function isClosedRange(date: string): boolean {
+  return CLOSED_RANGES.some(([from, to]) => date >= from && date <= to);
+}
 
 /** Length of one visit. A busy time blocks every slot it overlaps. */
 export const VISIT_MS = 60 * 60_000;
@@ -32,10 +46,10 @@ export function slotInterval(date: string, time: string): BusyInterval {
   return { start, end: start + VISIT_MS };
 }
 
-/** Start times for a 1-hour visit. Sunday: closed. */
+/** Start times for a 1-hour visit. Saturday and Sunday: closed. */
 function slotsFor(weekday: number): string[] {
+  if (weekday === 3) return WEDNESDAY_SLOTS;
   if (weekday >= 1 && weekday <= 5) return WEEKDAY_SLOTS;
-  if (weekday === 6) return SATURDAY_SLOTS;
   return [];
 }
 
@@ -99,7 +113,7 @@ export function appointmentDays(now: Date = new Date()): AppointmentDay[] {
     const day = new Date(todayUtc + i * 86_400_000);
     const date = day.toISOString().slice(0, 10);
     const slots = slotsFor(day.getUTCDay());
-    if (slots.length === 0 || publicHolidays(day.getUTCFullYear()).has(date)) continue;
+    if (slots.length === 0 || isClosedRange(date) || publicHolidays(day.getUTCFullYear()).has(date)) continue;
     days.push({ date, label: labelFormat.format(day), slots });
   }
   return days;

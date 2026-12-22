@@ -21,9 +21,16 @@ Een bezet moment blokkeert elk uur dat het overlapt (afspraken duren één uur).
 
 ## Werkuren en feestdagen
 
-- Starttijden: ma–vr 09:00–17:00, za 09:00–13:00, zondag dicht.
+Gelijk aan de werkuren in Calendly (afspraaktype "Plaatsbezoek"):
+
+- Starttijden: ma, di, do, vr 09:00–17:00; woensdag 09:00–12:00 (laatste start 11:00); za en zo dicht.
+- Dicht op de Calendly-data: 22–31 december 2026 en 1–2 januari 2027. Staat in `CLOSED_RANGES` in `src/lib/appointments.ts`.
 - Belgische feestdagen dicht: dezelfde als de Google-kalender "Holidays in Belgium" (publieke feestdagen, geen "observances").
-- Werken er op een andere dag of uur? Pas `WEEKDAY_SLOTS` / `SATURDAY_SLOTS` in `src/lib/appointments.ts` aan.
+- Wijkt Calendly af (werkuren of sluitingsdagen)? Pas `WEEKDAY_SLOTS`, `WEDNESDAY_SLOTS` en `CLOSED_RANGES` in `src/lib/appointments.ts` aan.
+
+Let op:
+- Calendly plant 45 minuten, de website 60 minuten.
+- Een Calendly-afspraak blokkeert het moment op de website. Een afspraak via de website wordt **niet** in Calendly gezet, dus Calendly ziet die niet. Dat is nog een open punt.
 
 ## Omgevingsvariabelen
 
