@@ -3,6 +3,7 @@
 // a confirmation to the visitor and a booking notice to the team. No third-party
 // email service. See docs/appointment-flow.md.
 import { BRAND } from "@/lib/constants";
+import { cancelUrlFor } from "@/lib/cancel";
 import { microsoftConfigured, sendMicrosoftMail } from "@/lib/microsoft";
 
 /** "2027-01-04" -> "maandag 4 januari 2027" */
@@ -31,6 +32,8 @@ export interface Booking {
   service: string;
   message: string;
   appointment: { date: string; time: string };
+  eventId?: string; // Microsoft calendar event id, for the cancel link
+  leadId?: string; // Monday lead id, for the cancel link
 }
 
 export interface MailContent {
@@ -38,15 +41,30 @@ export interface MailContent {
   html: string;
 }
 
-/** The text to the visitor. Pure, so it can be checked without sending. */
-export function buildClientConfirmation(name: string, date: string, time: string): MailContent {
+/** The text to the visitor. Pure, so it can be checked without sending.
+ *  When a cancelUrl is given, a self-service cancel/reschedule button is added. */
+export function buildClientConfirmation(
+  name: string,
+  date: string,
+  time: string,
+  cancelUrl?: string
+): MailContent {
   const when = `${visitDateLabel(date)} om ${time}`;
+  const cancelButton = cancelUrl
+    ? `<p style="margin:24px 0;"><a href="${cancelUrl}" style="display:inline-block;background:#1E4C59;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;">Afspraak annuleren of verzetten</a></p>`
+    : "";
+  const helpLine = cancelUrl
+    ? `<p>Hebt u een vraag? Antwoord gerust op deze e-mail of bel ons op ${escapeHtml(BRAND.phoneDisplay)}.</p>`
+    : `<p>Hebt u een vraag of wilt u het moment verzetten? Antwoord gerust op deze e-mail of bel ons op ${escapeHtml(BRAND.phoneDisplay)}.</p>`;
   const html = [
     `<p>Beste ${escapeHtml(name.trim())},</p>`,
     `<p>Bedankt voor uw aanvraag. Uw plaatsbezoek is gepland op <strong>${escapeHtml(when)}</strong>. Het duurt ongeveer één uur.</p>`,
-    `<p>Hebt u een vraag of wilt u het moment verzetten? Antwoord gerust op deze e-mail of bel ons op ${escapeHtml(BRAND.phoneDisplay)}.</p>`,
+    cancelButton,
+    helpLine,
     `<p>Met vriendelijke groet,<br>${BRAND.name}<br><a href="${BRAND.url}">${BRAND.url}</a></p>`,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
   return { subject: `Bevestiging afspraak ${when}`, html };
 }
 
@@ -83,7 +101,11 @@ export async function sendBookingEmails(booking: Booking): Promise<void> {
   }
 
   const { appointment } = booking;
-  const client = buildClientConfirmation(booking.name, appointment.date, appointment.time);
+  const cancelUrl =
+    booking.eventId && booking.leadId
+      ? cancelUrlFor({ e: booking.eventId, i: booking.leadId, d: appointment.date, t: appointment.time })
+      : undefined;
+  const client = buildClientConfirmation(booking.name, appointment.date, appointment.time, cancelUrl);
   const admin = buildAdminNotice(booking);
   const notifyTo = process.env.BOOKING_NOTIFY_EMAIL || BRAND.email;
 

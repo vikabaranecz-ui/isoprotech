@@ -245,7 +245,7 @@ export async function POST(request: NextRequest) {
     if (lead.appointment) {
       // Re-assert "Visit planned" once the board's creation automations settle.
       await markVisitPlanned(leadId, lead.appointment);
-      await sendBookingEmails({ ...lead, appointment: lead.appointment });
+      await sendBookingEmails({ ...lead, appointment: lead.appointment, eventId: visitId, leadId });
     }
 
     recordSubmission(ip);
