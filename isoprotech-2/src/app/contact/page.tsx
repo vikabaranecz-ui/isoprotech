@@ -2,7 +2,6 @@
 import type { Metadata } from "next";
 import { BRAND } from "@/lib/constants";
 import { BookingWizard } from "@/components/forms/BookingWizard";
-import { CalendlyEmbed } from "@/components/forms/CalendlyEmbed";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 
 export const metadata: Metadata = {
@@ -69,11 +68,12 @@ export default function ContactPage() {
           <span className="mb-4 inline-block rounded-full bg-orange-400/15 border border-orange-400/20 px-5 py-2 text-sm font-semibold text-orange-300">
             Contact
           </span>
-          <h1 className="text-4xl font-extrabold text-white md:text-5xl mb-6">
-            Gratis inspectie aanvragen
+          <h1 data-snow-cap className="text-4xl font-extrabold text-white md:text-5xl mb-6">
+            Neem contact op
           </h1>
           <p className="text-lg text-white/60">
-            Kies uw dienst, selecteer een datum en tijdstip en ontvang direct een bevestiging per e-mail.
+            Vraag een gratis inspectie en vrijblijvende offerte aan. Wij
+            reageren binnen 24 uur.
           </p>
         </div>
       </section>
@@ -129,12 +129,8 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Booking calendar: Calendly when configured, otherwise the built-in wizard */}
-          {process.env.NEXT_PUBLIC_CALENDLY_URL ? (
-            <CalendlyEmbed url={process.env.NEXT_PUBLIC_CALENDLY_URL} />
-          ) : (
-            <BookingWizard />
-          )}
+          {/* Form */}
+          <BookingWizard />
         </div>
       </section>
     </>

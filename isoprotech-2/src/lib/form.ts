@@ -34,6 +34,19 @@ export const contactFormSchema = z.object({
     .max(2000, "Bericht is te lang.")
     .optional()
     .default(""),
+  // Optional appointment slot: both empty, or a date and a time
+  appointmentDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Ongeldige datum.")
+    .or(z.literal(""))
+    .optional()
+    .default(""),
+  appointmentTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/, "Ongeldig tijdstip.")
+    .or(z.literal(""))
+    .optional()
+    .default(""),
   privacy: z.literal(true, {
     errorMap: () => ({
       message: "U moet akkoord gaan met het privacybeleid.",

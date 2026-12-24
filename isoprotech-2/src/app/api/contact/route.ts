@@ -1,9 +1,11 @@
 // src/app/api/contact/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { validateContactForm } from "@/lib/form";
-
-const MONDAY_API = "https://api.monday.com/v2";
-const BOARD_ID = process.env.MONDAY_BOARD_ID ?? "5094302330";
+import { brusselsToEpoch, isBookableSlot, isSlotFree, overlapCount, toMondayDateTime } from "@/lib/appointments";
+import { busyForDates } from "@/lib/availability";
+import { COLUMN, LEADS_BOARD_ID, mondayRequest } from "@/lib/monday";
+import { createMicrosoftVisit, deleteMicrosoftVisit } from "@/lib/microsoft";
+import { sendBookingEmails } from "@/lib/confirmation";
 
 const SERVICE_TO_MONDAY: Record<string, string> = {
   gevelwerken: "gevelwerken",
@@ -11,9 +13,25 @@ const SERVICE_TO_MONDAY: Record<string, string> = {
   asbestverwijdering: "asbestverwijdering",
 };
 
+/** Labels set on the Leads board when a visit is booked. */
+const STATUS_VISIT_PLANNED = "Visit planned"; // "Detail status" label
+const LEAD_SOURCE_WEB = "Web"; // "Lead Source" label for website submissions
+
+/** Monday's phone column accepts digits only. Normalise a Belgian number to "32…". */
+function toBelgianPhone(raw: string): string {
+  let d = raw.replace(/\D/g, "");
+  if (d.startsWith("0032")) d = d.slice(2);
+  else if (d.startsWith("0")) d = "32" + d.slice(1);
+  else if (!d.startsWith("32")) d = "32" + d;
+  return d;
+}
+
 const submissions = new Map<string, number[]>();
 const RATE_LIMIT = 3;
 const RATE_WINDOW = 600_000;
+
+const SLOT_TAKEN = "Dit moment is net bezet. Kies een ander moment.";
+const CALENDAR_DOWN = "We kunnen de agenda nu niet bijwerken. Bel ons om uw afspraak vast te leggen.";
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
@@ -28,31 +46,40 @@ function recordSubmission(ip: string) {
   submissions.set(ip, history);
 }
 
-async function createMondayLead(data: {
+interface LeadInput {
   name: string;
   email: string;
   phone: string;
   region: string;
   service: string;
   message: string;
-}) {
-  const token = process.env.MONDAY_API_TOKEN;
-  if (!token) throw new Error("MONDAY_API_TOKEN not set");
+  appointment?: { date: string; time: string }; // Belgian local, validated before this point
+}
 
+async function createMondayLead(data: LeadInput) {
   const mondayService = SERVICE_TO_MONDAY[data.service];
   const today = new Date().toISOString().split("T")[0];
 
   const columnValues: Record<string, unknown> = {
     lead_email: { email: data.email, text: data.email },
-    lead_phone: { phone: data.phone, countryShortName: "BE" },
+    lead_phone: { phone: toBelgianPhone(data.phone), countryShortName: "BE" },
     text_mm27fswx: data.region,
     text_mm27ak9k: data.message || "",
     date_mm2ez375: { date: today },
-    color_mkyb8krc: { index: 105 },
+    color_mkyb8krc: { label: LEAD_SOURCE_WEB },
   };
 
   if (mondayService) {
     columnValues.dropdown_mm27rsb6 = { labels: [mondayService] };
+  }
+
+  if (data.appointment) {
+    const { date, time } = data.appointment;
+    const [y, m, d] = date.split("-");
+    columnValues[COLUMN.appointment] = toMondayDateTime(date, time);
+    columnValues[COLUMN.actionType] = { labels: ["Visit"] };
+    columnValues[COLUMN.status] = { label: STATUS_VISIT_PLANNED };
+    columnValues[COLUMN.nextStep] = `Afspraak ingepland: ${d}-${m}-${y} om ${time}`;
   }
 
   const query = `
@@ -63,25 +90,23 @@ async function createMondayLead(data: {
     }
   `;
 
-  const variables = {
-    boardId: BOARD_ID,
+  const result = await mondayRequest<{ create_item: { id: string } }>(query, {
+    boardId: LEADS_BOARD_ID,
     itemName: data.name,
     columnValues: JSON.stringify(columnValues),
-  };
-
-  const res = await fetch(MONDAY_API, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: token,
-      "API-Version": "2024-01",
-    },
-    body: JSON.stringify({ query, variables }),
   });
+  return result.create_item.id;
+}
 
-  const json = await res.json();
-  if (json.errors?.length) throw new Error(json.errors[0].message);
-  return json.data.create_item.id;
+function visitDetails(data: LeadInput): string {
+  return [
+    `Telefoon: ${data.phone}`,
+    `E-mail: ${data.email}`,
+    `Gemeente: ${data.region || "-"}`,
+    `Type werken: ${data.service}`,
+    "",
+    data.message || "",
+  ].join("\n");
 }
 
 export async function POST(request: NextRequest) {
@@ -111,20 +136,71 @@ export async function POST(request: NextRequest) {
     }
 
     const data = result.data;
-
-    await createMondayLead({
+    const lead: LeadInput = {
       name: data.name,
       email: data.email,
       phone: data.phone,
       region: data.region ?? "",
       service: data.service,
       message: data.message ?? "",
-    });
+    };
+
+    // Optional visit. The calendar is the source of truth: the slot is checked,
+    // the calendar entry is created, then checked again, so two visitors
+    // can't both get the same time.
+    let visitId: string | undefined;
+    if (data.appointmentDate || data.appointmentTime) {
+      const { appointmentDate: date, appointmentTime: time } = data;
+      if (!date || !time || !isBookableSlot(date, time)) {
+        return NextResponse.json(
+          { error: "Dit moment is niet (meer) beschikbaar. Kies een ander moment." },
+          { status: 409 }
+        );
+      }
+
+      try {
+        const busy = await busyForDates([date]);
+        if (!isSlotFree(date, time, busy)) {
+          return NextResponse.json({ error: SLOT_TAKEN }, { status: 409 });
+        }
+
+        visitId = await createMicrosoftVisit(
+          brusselsToEpoch(date, time),
+          `Plaatsbezoek: ${data.name}`,
+          visitDetails(lead)
+        );
+
+        const after = await busyForDates([date]);
+        if (overlapCount(date, time, after) > 1) {
+          // Someone else took the same moment at the same time: give this one back.
+          await deleteMicrosoftVisit(visitId).catch((err) => console.error("[Contact] rollback failed:", err));
+          return NextResponse.json({ error: SLOT_TAKEN }, { status: 409 });
+        }
+      } catch (err) {
+        console.error("[Contact] calendar booking failed:", err);
+        if (visitId) await deleteMicrosoftVisit(visitId).catch(() => undefined);
+        return NextResponse.json({ error: CALENDAR_DOWN }, { status: 503 });
+      }
+
+      lead.appointment = { date, time };
+    }
+
+    // The lead is written after the calendar entry. If it fails, the entry is removed again.
+    try {
+      await createMondayLead(lead);
+    } catch (err) {
+      if (visitId) await deleteMicrosoftVisit(visitId).catch(() => undefined);
+      throw err;
+    }
+
+    if (lead.appointment) {
+      await sendBookingEmails({ ...lead, appointment: lead.appointment });
+    }
 
     recordSubmission(ip);
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("[Contact] Monday error:", err);
+    console.error("[Contact] error:", err);
     return NextResponse.json(
       { error: "Er is een fout opgetreden. Probeer het opnieuw." },
       { status: 500 }

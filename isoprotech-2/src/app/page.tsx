@@ -9,6 +9,7 @@ import { cities } from "@/content/cities";
 import { blogPosts } from "@/content/blog";
 import { BRAND, PHOTOS, VIDEOS } from "@/lib/constants";
 import { BookingWizard } from "@/components/forms/BookingWizard";
+import { ProjectSlider } from "@/components/ProjectSlider";
 
 export const metadata: Metadata = {
   title: "Dakisolatie & Gevelisolatie Antwerpen | ISOPROTECH",
@@ -66,7 +67,7 @@ export default function HomePage() {
                 <span className="h-1.5 w-1.5 rounded-full bg-orange-400 animate-pulse" />
                 <span className="text-xs font-semibold tracking-wide text-orange-300 uppercase">Antwerpen · Google 5/5 · Gratis inspectie</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl md:text-[3.5rem] font-extrabold text-white leading-[1.07] tracking-tight mb-5">
+              <h1 data-snow-cap className="text-4xl sm:text-5xl md:text-[3.5rem] font-extrabold text-white leading-[1.07] tracking-tight mb-5">
                 Dak of gevel isoleren?
                 <span className="block text-orange-400 mt-1">Compleet geregeld.</span>
               </h1>
@@ -88,19 +89,6 @@ export default function HomePage() {
                     <svg className="h-3.5 w-3.5 text-orange-400 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
                     {t}
                   </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Right: floating stats card — desktop only */}
-            <div className="hidden lg:block w-56 xl:w-64 shrink-0">
-              <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-6 space-y-5">
-                {stats.map(s => (
-                  <div key={s.label} className="flex flex-col">
-                    <span className="text-3xl font-black text-orange-400 leading-none">{s.value}</span>
-                    <span className="text-xs text-white/55 mt-1 leading-tight">{s.label}</span>
-                    <div className="mt-2.5 h-px bg-white/8" />
-                  </div>
                 ))}
               </div>
             </div>
@@ -265,45 +253,36 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* Masonry grid — natural aspect ratios, no cropping */}
+          {/* Slider — newest projects first */}
           {(() => {
             const homeIds = [
-              "gevel-antwerpen-before-after",
-              "plat-dak-voor-na",
-              "spuitkurk-voor-na-1",
+              "rijwoning-25-wit-crepi-antraciet",
+              "crepi-creme-renovatie-27",
+              "vrijstaande-woning-crepi-voor-na",
+              "spuitkurk-antraciet-zijgevel",
+              "gevelisolatie-rijwoning-antwerpen",
+              "rijwoning-crepi-renovatie",
+              "plat-dak-lozanastraat",
+              "gevel-wijnegem",
+              "gevel-berchem-totaal",
+              "crepi-mechelen",
+              "crepi-hoboken-1",
               "hellend-dak-edegem-1",
-              "gevel-meise",
-              "binnentuin-na",
+              "plat-dak-voor-na",
+              "gevel-antwerpen-before-after",
             ];
-            const homePr = homeIds.map(id => projects.find(p => p.id === id)).filter(Boolean) as typeof projects;
-            return (
-          <div className="columns-2 md:columns-3 gap-3 [column-gap:12px]">
-            {homePr.map((p) => (
-              <Link
-                key={p.id}
-                href="/realisaties"
-                className="group break-inside-avoid mb-3 block rounded-2xl overflow-hidden relative shadow-sm hover:shadow-xl transition-all duration-300"
-              >
-                <Image
-                  src={p.photo.src}
-                  alt={p.photo.alt}
-                  width={p.photo.width}
-                  height={p.photo.height}
-                  className="w-full h-auto transition-transform duration-700 group-hover:scale-105"
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-teal-800/85 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-                  <p className="font-bold text-white text-sm leading-snug">{p.title}</p>
-                  <span className="text-xs text-orange-300 font-medium">{p.location}</span>
-                </div>
-                {p.beforePhoto && (
-                  <span className="absolute top-2 left-2 bg-orange-400/90 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">VOOR / NA</span>
-                )}
-              </Link>
-            ))}
-          </div>
-            );
+            const slides = homeIds
+              .map(id => projects.find(p => p.id === id))
+              .filter((p): p is (typeof projects)[number] => Boolean(p))
+              .map(p => ({
+                slug: p.slug,
+                title: p.title,
+                location: p.location,
+                workType: p.workType,
+                photo: { src: p.photo.src, alt: p.photo.alt },
+                beforePhoto: p.beforePhoto ? { src: p.beforePhoto.src, alt: p.beforePhoto.alt } : undefined,
+              }));
+            return <ProjectSlider projects={slides} />;
           })()}
           <div className="text-center mt-8 md:hidden">
             <Link href="/realisaties" className="btn-outline">Alle realisaties bekijken</Link>
