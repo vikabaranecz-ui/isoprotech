@@ -103,6 +103,8 @@ export function Snowfall() {
       o.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize)}px ${cs.fontFamily}`;
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const range = document.createRange();
+      const glyphs: { ch: string; x: number; y: number }[] = [];
+      let minTop = Infinity;
       let node: Node | null;
       while ((node = walker.nextNode())) {
         const text = node.nodeValue || "";
@@ -112,8 +114,19 @@ export function Snowfall() {
           range.setEnd(node, i + 1);
           const cr = range.getBoundingClientRect();
           if (cr.width === 0 && cr.height === 0) continue;
-          o.fillText(text[i], cr.left - R.left, cr.top - R.top);
+          const y = cr.top - R.top;
+          glyphs.push({ ch: text[i], x: cr.left - R.left, y });
+          if (y < minTop) minTop = y;
         }
+      }
+      // Snow only on the TOP visual line. When a heading has a second line (it
+      // wraps, or carries a styled subline), a word-gap on the top line often
+      // sits above a letter on the next line; filling one continuous cap across
+      // that gap draws a stray vertical sliver bridging the two lines. Keeping to
+      // the first line removes those threads.
+      const lineLimit = minTop + parseFloat(cs.fontSize) * 0.6;
+      for (const g of glyphs) {
+        if (g.y <= lineLimit) o.fillText(g.ch, g.x, g.y);
       }
       const img = o.getImageData(0, 0, w, h).data;
       for (let c = 0; c < cols; c++) {
