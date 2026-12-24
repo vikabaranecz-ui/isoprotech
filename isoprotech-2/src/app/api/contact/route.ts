@@ -7,6 +7,12 @@ import { COLUMN, LEADS_BOARD_ID, mondayRequest } from "@/lib/monday";
 import { createMicrosoftVisit, deleteMicrosoftVisit } from "@/lib/microsoft";
 import { sendBookingEmails } from "@/lib/confirmation";
 
+// The Monday "Visit planned" reconcile below waits out the board's creation
+// automations, so give this route more head-room than the default timeout.
+export const maxDuration = 30;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const SERVICE_TO_MONDAY: Record<string, string> = {
   gevelwerken: "gevelwerken",
   dakwerken: "dakwerken",
@@ -98,6 +104,48 @@ async function createMondayLead(data: LeadInput) {
   return result.create_item.id;
 }
 
+/**
+ * The Leads board has automations that, moments after an item is created,
+ * normalise it back to "New lead" in the New Leads group — undoing the
+ * "Visit planned" status set at creation. Setting it up front doesn't hold, so
+ * once those automations settle we re-assert the status; the board's own
+ * status automation then moves the item into the Visit planned group. Best
+ * effort: the booking already succeeded even if this can't make it stick.
+ */
+async function markVisitPlanned(itemId: string, appt: { date: string; time: string }) {
+  const { date, time } = appt;
+  const [y, m, d] = date.split("-");
+  const columnValues = JSON.stringify({
+    [COLUMN.status]: { label: STATUS_VISIT_PLANNED },
+    [COLUMN.actionType]: { labels: ["Visit"] },
+    [COLUMN.appointment]: toMondayDateTime(date, time),
+    [COLUMN.nextStep]: `Afspraak ingepland: ${d}-${m}-${y} om ${time}`,
+  });
+  const setMutation = `
+    mutation ($boardId: ID!, $itemId: ID!, $columnValues: JSON!) {
+      change_multiple_column_values(board_id: $boardId, item_id: $itemId, column_values: $columnValues) { id }
+    }
+  `;
+  const statusQuery = `
+    query ($itemId: [ID!]) {
+      items(ids: $itemId) { column_values(ids: ["${COLUMN.status}"]) { text } }
+    }
+  `;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await sleep(attempt === 0 ? 2500 : 1800);
+    try {
+      await mondayRequest(setMutation, { boardId: LEADS_BOARD_ID, itemId, columnValues });
+      const data = await mondayRequest<{ items: { column_values: { text: string | null }[] }[] }>(
+        statusQuery,
+        { itemId: [itemId] }
+      );
+      if (data.items[0]?.column_values[0]?.text === STATUS_VISIT_PLANNED) return;
+    } catch (err) {
+      console.error("[Contact] visit-planned reconcile failed:", err);
+    }
+  }
+}
+
 function visitDetails(data: LeadInput): string {
   return [
     `Telefoon: ${data.phone}`,
@@ -186,14 +234,17 @@ export async function POST(request: NextRequest) {
     }
 
     // The lead is written after the calendar entry. If it fails, the entry is removed again.
+    let leadId: string;
     try {
-      await createMondayLead(lead);
+      leadId = await createMondayLead(lead);
     } catch (err) {
       if (visitId) await deleteMicrosoftVisit(visitId).catch(() => undefined);
       throw err;
     }
 
     if (lead.appointment) {
+      // Re-assert "Visit planned" once the board's creation automations settle.
+      await markVisitPlanned(leadId, lead.appointment);
       await sendBookingEmails({ ...lead, appointment: lead.appointment });
     }
 
