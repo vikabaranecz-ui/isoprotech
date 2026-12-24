@@ -67,7 +67,7 @@ export default function HomePage() {
                 <span className="h-1.5 w-1.5 rounded-full bg-orange-400 animate-pulse" />
                 <span className="text-xs font-semibold tracking-wide text-orange-300 uppercase">Antwerpen · Google 5/5 · Gratis inspectie</span>
               </div>
-              <h1 className="text-4xl sm:text-5xl md:text-[3.5rem] font-extrabold text-white leading-[1.07] tracking-tight mb-5">
+              <h1 data-snow-cap className="text-4xl sm:text-5xl md:text-[3.5rem] font-extrabold text-white leading-[1.07] tracking-tight mb-5">
                 Dak of gevel isoleren?
                 <span className="block text-orange-400 mt-1">Compleet geregeld.</span>
               </h1>

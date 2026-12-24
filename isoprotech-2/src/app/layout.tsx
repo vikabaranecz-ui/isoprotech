@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CookieBanner } from "@/components/CookieBanner";
+import { Snowfall } from "@/components/Snowfall";
 import "@/styles/globals.css";
 
 const outfit = Outfit({
@@ -97,6 +98,9 @@ export default function RootLayout({
         <Footer />
 
         <CookieBanner />
+
+        {/* Seasonal falling snow (winter months only) */}
+        <Snowfall />
 
         {/* Floating WhatsApp CTA */}
         <a

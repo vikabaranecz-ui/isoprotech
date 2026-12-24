@@ -68,7 +68,7 @@ export default function ContactPage() {
           <span className="mb-4 inline-block rounded-full bg-orange-400/15 border border-orange-400/20 px-5 py-2 text-sm font-semibold text-orange-300">
             Contact
           </span>
-          <h1 className="text-4xl font-extrabold text-white md:text-5xl mb-6">
+          <h1 data-snow-cap className="text-4xl font-extrabold text-white md:text-5xl mb-6">
             Neem contact op
           </h1>
           <p className="text-lg text-white/60">

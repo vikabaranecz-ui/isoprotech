@@ -224,6 +224,7 @@ export function BookingWizard() {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
+      data-snow-cap
       className="rounded-2xl bg-white border border-gray-100 shadow-sm p-6 sm:p-8"
     >
       {/* Honeypot */}
