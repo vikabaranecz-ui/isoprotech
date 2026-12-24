@@ -1,5 +1,5 @@
 // src/app/api/appointments/route.ts
-// Lists the bookable days for the next 30 days, with busy times marked.
+// Lists the bookable days for the next 45 days, with busy times marked.
 import { NextResponse } from "next/server";
 import { appointmentDays, isSlotFree } from "@/lib/appointments";
 import { busyForDates } from "@/lib/availability";

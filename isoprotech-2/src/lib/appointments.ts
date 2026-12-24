@@ -6,7 +6,7 @@
 export const APPOINTMENT_TZ = "Europe/Brussels";
 
 /** How many days ahead visitors can book (starting tomorrow). */
-const WINDOW_DAYS = 30;
+const WINDOW_DAYS = 45;
 
 /** Start times per weekday, matching the Calendly working hours (Mon–Fri 09:00–17:00, Wed until 12:00, Sat and Sun closed). */
 const WEEKDAY_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
