@@ -11,6 +11,8 @@ const CELL = 4; // px width of one accumulation column
 const MAX_CAP = 11; // px base max snow height per column
 const FLAKES = 160;
 const MOUSE_R = 85; // px radius the cursor disturbs snow within
+const BRIDGE_COLS = 3; // letter gaps up to this wide are bridged into one ridge
+const SNOW_DEPTH = 4; // px the snow tucks over the letters so no seam shows
 
 interface Flake {
   x: number;
@@ -25,6 +27,7 @@ interface Store {
   w: number;
   cols: number;
   profile: Float32Array; // topmost glyph y per column (element-relative); -1 = no surface (gap)
+  base: Float32Array; // smoothed glyph top the snow surface rides on
   height: Float32Array; // accumulated snow per column
   capMax: Float32Array; // uneven ceiling per column
 }
@@ -74,17 +77,70 @@ export function Snowfall() {
     const cache = new WeakMap<Element, Store>();
     let surfaces: Surface[] = [];
 
+    // Fill tiny gaps between adjacent letters so the snow reads as one
+    // continuous ridge across a word, not a row of separate per-letter mounds.
+    // Word-sized gaps (wider than BRIDGE_COLS) stay open.
+    function bridgeGaps(profile: Float32Array, cols: number) {
+      let c = 0;
+      while (c < cols) {
+        if (profile[c] >= 0) {
+          c++;
+          continue;
+        }
+        const gs = c;
+        while (c < cols && profile[c] < 0) c++;
+        const ge = c; // exclusive
+        if (gs > 0 && ge < cols && ge - gs <= BRIDGE_COLS) {
+          const a = profile[gs - 1];
+          const b = profile[ge];
+          for (let k = gs; k < ge; k++) {
+            const t = (k - gs + 1) / (ge - gs + 1);
+            profile[k] = a + (b - a) * t;
+          }
+        }
+      }
+    }
+
+    // A few box-blur passes over each run turn the jagged glyph-top line into a
+    // soft curve for the snow to sit on, so no single column can jut up as a
+    // sliver. Gap columns (-1) are left untouched.
+    function smoothProfile(profile: Float32Array, cols: number): Float32Array {
+      const base = Float32Array.from(profile);
+      for (let pass = 0; pass < 3; pass++) {
+        const prev = Float32Array.from(base);
+        let c = 0;
+        while (c < cols) {
+          if (prev[c] < 0) {
+            c++;
+            continue;
+          }
+          const s = c;
+          while (c < cols && prev[c] >= 0) c++;
+          const e = c; // exclusive
+          for (let k = s; k < e; k++) {
+            const a = k > s ? prev[k - 1] : prev[k];
+            const d = k < e - 1 ? prev[k + 1] : prev[k];
+            base[k] = a * 0.25 + prev[k] * 0.5 + d * 0.25;
+          }
+        }
+      }
+      return base;
+    }
+
     // Build a per-column surface profile. For a heading we render its glyphs
     // to an offscreen canvas (each character at its real measured position) and
     // read the topmost opaque pixel per column, so snow sits on the letters with
     // gaps between words. Other elements get a flat top-edge profile.
-    function buildProfile(el: Element, R: DOMRect): { cols: number; profile: Float32Array } {
+    function buildProfile(
+      el: Element,
+      R: DOMRect
+    ): { cols: number; profile: Float32Array; base: Float32Array } {
       const cols = Math.max(1, Math.ceil(R.width / CELL));
       const profile = new Float32Array(cols);
       const isHeading = /^H[1-6]$/.test(el.tagName);
       if (!isHeading) {
         profile.fill(0); // top edge
-        return { cols, profile };
+        return { cols, profile, base: Float32Array.from(profile) };
       }
       profile.fill(-1);
       const w = Math.min(2000, Math.max(1, Math.ceil(R.width)));
@@ -95,7 +151,7 @@ export function Snowfall() {
       const o = oc.getContext("2d", { willReadFrequently: true } as CanvasRenderingContext2DSettings);
       if (!o) {
         profile.fill(0);
-        return { cols, profile };
+        return { cols, profile, base: Float32Array.from(profile) };
       }
       const cs = getComputedStyle(el);
       o.fillStyle = "#000";
@@ -132,15 +188,18 @@ export function Snowfall() {
       for (let c = 0; c < cols; c++) {
         const px = Math.min(w - 1, Math.floor(c * CELL + CELL / 2));
         let found = -1;
-        for (let y = 0; y < h; y++) {
-          if (img[(y * w + px) * 4 + 3] > 80) {
+        // Require two stacked opaque pixels: a lone antialiased speck above a
+        // letter must not count as the glyph top and spike the snow.
+        for (let y = 0; y < h - 1; y++) {
+          if (img[(y * w + px) * 4 + 3] > 110 && img[((y + 1) * w + px) * 4 + 3] > 70) {
             found = y;
             break;
           }
         }
         profile[c] = found;
       }
-      return { cols, profile };
+      bridgeGaps(profile, cols);
+      return { cols, profile, base: smoothProfile(profile, cols) };
     }
 
     function rebuild(force: boolean) {
@@ -150,7 +209,7 @@ export function Snowfall() {
         const w = Math.round(R.width);
         let store = cache.get(el);
         if (!store || store.w !== w || force) {
-          const { cols, profile } = buildProfile(el, R);
+          const { cols, profile, base } = buildProfile(el, R);
           let height: Float32Array;
           let capMax: Float32Array;
           if (store && store.cols === cols) {
@@ -164,7 +223,7 @@ export function Snowfall() {
               height[i] = profile[i] >= 0 ? Math.random() * 1.2 : 0;
             }
           }
-          store = { w, cols, profile, height, capMax };
+          store = { w, cols, profile, base, height, capMax };
           cache.set(el, store);
         }
         return { el, left: R.left, top: R.top, width: R.width, ...store };
@@ -209,6 +268,101 @@ export function Snowfall() {
         s.height[col + 1] = Math.min(s.capMax[col + 1], s.height[col + 1] + amount * 0.5);
     }
 
+    // Snow settles: each frame every column relaxes a little toward the average
+    // of its neighbours, the way a real pile slumps. A spike therefore can never
+    // persist as a vertical thread.
+    let scratch = new Float32Array(0);
+    function settle(s: Surface) {
+      const { height, profile, cols } = s;
+      if (scratch.length < cols) scratch = new Float32Array(cols);
+      scratch.set(height);
+      let c = 0;
+      while (c < cols) {
+        if (profile[c] < 0) {
+          c++;
+          continue;
+        }
+        const st = c;
+        while (c < cols && profile[c] >= 0) c++;
+        const e = c; // exclusive
+        for (let k = st; k < e; k++) {
+          const a = k > st ? scratch[k - 1] : scratch[k];
+          const d = k < e - 1 ? scratch[k + 1] : scratch[k];
+          height[k] += (a * 0.25 + scratch[k] * 0.5 + d * 0.25 - scratch[k]) * 0.16;
+        }
+      }
+    }
+
+    // One run of columns drawn as a soft, rounded ridge of snow: a smooth crown
+    // over a letter-hugging underside, tapered to the surface at both ends, with
+    // a little volume shading and a bright highlight. No per-column steps — so no
+    // slivers.
+    function drawCap(s: Surface, start: number, end: number) {
+      const n = end - start;
+      const xAt = (k: number) => s.left + k * CELL + CELL / 2;
+      const topAt = (k: number) => s.top + s.base[k] - s.height[k];
+      const botAt = (k: number) => s.top + s.profile[k] + SNOW_DEPTH;
+
+      if (n === 1) {
+        const cx = xAt(start);
+        const t = topAt(start);
+        const b = botAt(start);
+        ctx!.fillStyle = "#f6f9fc";
+        ctx!.beginPath();
+        ctx!.arc(cx, (t + b) / 2, Math.max(1.5, (b - t) / 2), 0, Math.PI * 2);
+        ctx!.fill();
+        return;
+      }
+
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (let k = start; k < end; k++) {
+        const t = topAt(k);
+        const b = botAt(k);
+        if (t < minY) minY = t;
+        if (b > maxY) maxY = b;
+      }
+      const grad = ctx!.createLinearGradient(0, minY, 0, maxY);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.55, "#f2f6fb");
+      grad.addColorStop(1, "#dde7f0");
+
+      const crown = () => {
+        ctx!.moveTo(xAt(start), botAt(start));
+        for (let k = start; k < end - 1; k++) {
+          const xm = (xAt(k) + xAt(k + 1)) / 2;
+          const ym = (topAt(k) + topAt(k + 1)) / 2;
+          ctx!.quadraticCurveTo(xAt(k), topAt(k), xm, ym);
+        }
+        ctx!.quadraticCurveTo(xAt(end - 1), topAt(end - 1), xAt(end - 1), botAt(end - 1));
+      };
+
+      ctx!.save();
+      ctx!.shadowColor = "rgba(22,35,54,0.22)";
+      ctx!.shadowBlur = 5;
+      ctx!.shadowOffsetY = 2;
+      ctx!.fillStyle = grad;
+      ctx!.beginPath();
+      crown();
+      for (let k = end - 1; k > start; k--) {
+        const xm = (xAt(k) + xAt(k - 1)) / 2;
+        const ym = (botAt(k) + botAt(k - 1)) / 2;
+        ctx!.quadraticCurveTo(xAt(k), botAt(k), xm, ym);
+      }
+      ctx!.closePath();
+      ctx!.fill();
+      ctx!.restore();
+
+      // bright snow highlight tracing the crown
+      ctx!.beginPath();
+      crown();
+      ctx!.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx!.lineWidth = 1;
+      ctx!.lineJoin = "round";
+      ctx!.lineCap = "round";
+      ctx!.stroke();
+    }
+
     let mx = -9999;
     let my = -9999;
     function onMove(e: PointerEvent | MouseEvent) {
@@ -239,10 +393,10 @@ export function Snowfall() {
         }
       }
 
-      // accumulated caps — drawn in runs so gaps between letters stay open
-      ctx!.fillStyle = "#fff";
+      // accumulated caps — a soft rounded ridge of snow on each run of columns
       for (const s of surfaces) {
         if (s.top <= -40 || s.top >= H || s.width < 4) continue;
+        settle(s);
         let c = 0;
         while (c < s.cols) {
           if (s.profile[c] < 0) {
@@ -251,20 +405,7 @@ export function Snowfall() {
           }
           const start = c;
           while (c < s.cols && s.profile[c] >= 0) c++;
-          const end = c; // exclusive
-          ctx!.beginPath();
-          for (let k = start; k < end; k++) {
-            const x = s.left + k * CELL + CELL / 2;
-            const y = s.top + s.profile[k] - s.height[k];
-            if (k === start) ctx!.moveTo(x, y);
-            else ctx!.lineTo(x, y);
-          }
-          for (let k = end - 1; k >= start; k--) {
-            const x = s.left + k * CELL + CELL / 2;
-            ctx!.lineTo(x, s.top + s.profile[k] + 2);
-          }
-          ctx!.closePath();
-          ctx!.fill();
+          drawCap(s, start, c);
         }
       }
 
