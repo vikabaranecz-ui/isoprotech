@@ -7,6 +7,9 @@ RAW = Path(os.getenv("SEO_WEEKLY_RAW", "seo-weekly-context.json"))
 OUT = Path(os.getenv("SEO_WEEKLY_COMPACT", "seo-weekly-context-compact.json"))
 TARGETS = Path(os.getenv("SEO_KEYWORD_TARGETS", "isoprotech-2/seo/keyword_targets.json"))
 GROWTH = Path(os.getenv("SEO_GROWTH_STRATEGY", "isoprotech-2/seo/growth_strategy.json"))
+BRIEF = Path(os.getenv("SEO_DEMAND_BRIEF", "seo-demand-brief.md"))
+# A position measured on fewer impressions than this is noise, not a ranking.
+CONFIDENT_IMPRESSIONS = int(os.getenv("SEO_CONFIDENT_IMPRESSIONS", "10"))
 
 
 def num(value):
@@ -77,11 +80,12 @@ def compact_site(site):
     }
 
 
-def target_scoreboard(current_queries):
+def target_scoreboard(current_queries, planner=None):
     if not TARGETS.exists():
         return {"error": f"Target file missing: {TARGETS}"}
     cfg = json.loads(TARGETS.read_text(encoding="utf-8"))
     lookup = {str(r.get("query") or "").strip().lower(): r for r in current_queries or []}
+    planner = planner or {}
     rows = []
     for target in cfg.get("targets", []):
         query = str(target.get("query") or "").strip()
@@ -95,13 +99,23 @@ def target_scoreboard(current_queries):
             "clicks": gsc.get("clicks", 0) if gsc else 0,
             "ctr": gsc.get("ctr", 0) if gsc else 0,
             "seen_in_current_28d": bool(gsc),
+            "confident": bool(gsc) and num(gsc.get("impressions")) >= CONFIDENT_IMPRESSIONS,
+            "antwerp_monthly": (planner.get(query.lower()) or {}).get("local_avg_monthly_searches"),
+            "antwerp_trend_3m_pct": (planner.get(query.lower()) or {}).get("local_trend_3m_vs_prior_3m_pct"),
+            "belgium_monthly": (planner.get(query.lower()) or {}).get("national_avg_monthly_searches"),
         })
 
     def count_at(limit):
         return sum(1 for r in rows if isinstance(r.get("position"), (int, float)) and r["position"] <= limit)
 
+    def confident_at(limit):
+        return sum(1 for r in rows if r["confident"] and isinstance(r.get("position"), (int, float)) and r["position"] <= limit)
+
     return {
         "deadline": cfg.get("deadline"),
+        "confident_impressions_threshold": CONFIDENT_IMPRESSIONS,
+        "top5_confident": confident_at(5),
+        "top10_confident": confident_at(10),
         "target_count": cfg.get("target_count", 40),
         "target_position": cfg.get("target_position", 5),
         "top3": count_at(3),
@@ -115,7 +129,7 @@ def target_scoreboard(current_queries):
     }
 
 
-def compact_gsc(gsc):
+def compact_gsc(gsc, planner=None):
     if not isinstance(gsc, dict) or gsc.get("error"):
         return gsc
     current_queries = gsc.get("current_queries") or []
@@ -144,7 +158,7 @@ def compact_gsc(gsc):
         "site": gsc.get("site"),
         "periods": gsc.get("periods"),
         "summary": gsc.get("summary"),
-        "growth_scoreboard": target_scoreboard(current_queries),
+        "growth_scoreboard": target_scoreboard(current_queries, planner),
         "brand_nonbrand_current_returned_rows": brand_split(current_queries),
         "brand_nonbrand_90d_returned_query_page_rows": brand_split(context_90d_query_pages),
         "page_deltas_top": page_deltas,
@@ -221,6 +235,60 @@ def compact_ads(ads):
     }
 
 
+def planner_lookup(ads):
+    if not isinstance(ads, dict):
+        return {}
+    return {str(r.get("keyword") or "").strip().lower(): r for r in ads.get("local_vs_national") or []}
+
+
+def _fmt(value, suffix=""):
+    return "—" if value in (None, "") else f"{value}{suffix}"
+
+
+def demand_brief(gsc, ads, planner):
+    """Small, mandatory decision table joining Keyword Planner demand with GSC rankings."""
+    lines = ["# ISOPROTECH demand brief (Keyword Planner x Search Console)", ""]
+    if not isinstance(ads, dict) or (ads.get("error") and not planner):
+        lines += ["**UNVERIFIED KEYWORD PLANNER**: " + str((ads or {}).get("error") if isinstance(ads, dict) else "no data"), ""]
+    month = next((r.get("local_trend_observation_end") for r in planner.values() if r.get("local_trend_observation_end")), None)
+    lines += [f"Planner: historical monthly estimates, latest month {_fmt(month)}. Antwerp Province = primary, Belgium = context.",
+              f"GSC positions with < {CONFIDENT_IMPRESSIONS} impressions/28d are marked low-sample and are NOT wins or losses.", ""]
+    board = (gsc or {}).get("growth_scoreboard") or {}
+    targets = board.get("targets") or []
+    if targets:
+        lines += [f"## KPI targets — confident Top 5: {board.get('top5_confident')}/{board.get('target_count')} "
+                  f"(raw Top 5: {board.get('top5')})", "",
+                  "| Query | Antwerp/mo | Trend 3m | Belgium/mo | GSC pos | Impr 28d | Sample |",
+                  "|---|---|---|---|---|---|---|"]
+        def prio(r):
+            return (-(num(r.get("antwerp_monthly")) or 0), r.get("query") or "")
+        for r in sorted(targets, key=prio):
+            pos = r.get("position")
+            lines.append(f"| {r.get('query')} | {_fmt(r.get('antwerp_monthly'))} | {_fmt(r.get('antwerp_trend_3m_pct'), '%')} | "
+                         f"{_fmt(r.get('belgium_monthly'))} | {_fmt(round(pos, 1) if isinstance(pos, (int, float)) else None)} | "
+                         f"{r.get('impressions', 0)} | {'ok' if r.get('confident') else 'low'} |")
+        lines.append("")
+    gsc_q = {str(r.get("query") or "").strip().lower(): r for r in (gsc or {}).get("top_current_queries") or []}
+    rising = [r for r in ((ads or {}).get("local_trending_3m") or [] if isinstance(ads, dict) else []) if num(r.get("local_trend_3m_vs_prior_3m_pct")) > 0]
+    if rising:
+        lines += ["## Rising Antwerp demand (KEEP, >=10/mo) — check business fit before acting", "",
+                  "| Keyword | Antwerp/mo | Trend 3m | GSC pos | Impr 28d |", "|---|---|---|---|---|"]
+        for r in rising[:15]:
+            g = gsc_q.get(str(r.get("keyword") or "").lower()) or {}
+            pos = g.get("position")
+            lines.append(f"| {r.get('keyword')} | {_fmt(r.get('local_avg_monthly_searches'))} | {_fmt(r.get('local_trend_3m_vs_prior_3m_pct'), '%')} | "
+                         f"{_fmt(round(pos, 1) if isinstance(pos, (int, float)) else None)} | {g.get('impressions', 0)} |")
+        lines.append("")
+    top_local = (ads or {}).get("local_vs_national_top_local") or [] if isinstance(ads, dict) else []
+    gaps = [r for r in top_local if r.get("classifier") == "KEEP" and num(r.get("local_avg_monthly_searches")) >= 30
+            and not (gsc_q.get(str(r.get("keyword") or "").lower()) or {}).get("position")]
+    if gaps:
+        lines += ["## Demand gaps — Antwerp volume >=30/mo, not in GSC top queries", ""]
+        lines += [f"- {r.get('keyword')}: {r.get('local_avg_monthly_searches')}/mo Antwerp, trend {_fmt(r.get('local_trend_3m_vs_prior_3m_pct'), '%')}" for r in gaps[:12]]
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     raw = json.loads(RAW.read_text(encoding="utf-8"))
     growth = json.loads(GROWTH.read_text(encoding="utf-8")) if GROWTH.exists() else None
@@ -232,7 +300,7 @@ def main():
         "keyword_targets_path": str(TARGETS),
         "data_quality_notes": raw.get("data_quality_notes"),
         "site_audit": compact_site(raw.get("site_audit")),
-        "gsc": compact_gsc(raw.get("gsc")),
+        "gsc": compact_gsc(raw.get("gsc"), planner_lookup(raw.get("google_ads"))),
         "google_ads": compact_ads(raw.get("google_ads")),
         "cost_control_note": (
             "This is the compact decision context. Do not read the full raw artifact unless "
@@ -241,6 +309,8 @@ def main():
     }
     OUT.write_text(json.dumps(compact, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Wrote compact context {OUT} ({OUT.stat().st_size} bytes)")
+    BRIEF.write_text(demand_brief(compact["gsc"], compact["google_ads"], planner_lookup(raw.get("google_ads"))), encoding="utf-8")
+    print(f"Wrote demand brief {BRIEF} ({BRIEF.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":
