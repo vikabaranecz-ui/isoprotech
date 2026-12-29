@@ -25,7 +25,7 @@ def build(raw, compact):
     for r in (raw.get("gsc") or {}).get("current_query_pages", []):
         mappings.setdefault(str(r.get("query") or "").strip().lower(), []).append(r)
     lines = ["## Notification summary", "- Status: MONITOR",
-             f"- Goal progress: Top 5 {score.get('top5')}/{score.get('target_count')}",
+             f"- Goal progress: Top 5 {score.get('top5')}/{score.get('target_count')} (original list {score.get('core_top5')}/{score.get('core_count')})",
              "- Sprint: Commercial keyword audit — no paid AI",
              "- Result: Evidence report created; no website edits performed.",
              "- Needs attention: Review commercial opportunities and missing evidence before preparing changes.",

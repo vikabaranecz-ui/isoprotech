@@ -3,6 +3,7 @@
 
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cities, getCityBySlug, getNearbyCities } from "@/content/cities";
 import { services } from "@/content/services";
@@ -104,6 +105,12 @@ export default function CityPage({
         <p className="text-gray-600 leading-relaxed text-lg">
           {city.localContext}
         </p>
+        <p className="mt-5 text-gray-600 leading-relaxed">
+          Meer weten over onze aanpak, richtprijzen en projecten? Lees verder over{" "}
+          <Link href="/gevelisolatie-antwerpen" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500">gevelisolatie Antwerpen</Link>{" "}
+          en{" "}
+          <Link href="/dakisolatie-antwerpen" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500">dakisolatie Antwerpen</Link>.
+        </p>
       </section>
 
       {/* Local project proof — real completed projects in this city */}
@@ -182,7 +189,7 @@ export default function CityPage({
             {services.map((sv) => (
               <a
                 key={sv.id}
-                href={`/diensten/${sv.slug}`}
+                href={city.slug === "antwerpen" && sv.antwerpPage ? sv.antwerpPage.href : `/diensten/${sv.slug}`}
                 className="group block rounded-2xl bg-white p-6 border border-gray-100 shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
               >
                 <h3 className="font-bold text-teal-800 group-hover:text-orange-400 transition-colors">

@@ -5,10 +5,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { BRAND, PHOTOS } from "@/lib/constants";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { faqSchema, serviceSchema } from "@/lib/seo";
 import { BeforeAfterLightbox } from "@/components/BeforeAfterLightbox";
 
 export const metadata: Metadata = {
-  title: "Gevelisolatie Antwerpen — Warmer Huis",
+  title: "Gevelisolatie Antwerpen: Crepi, Spuitkurk, Steenstrips",
   description: "Buitengevelisolatie in Antwerpen met crepi, spuitkurk of steenstrips. Gratis inspectie ter plaatse, duidelijke offerte, 10 jaar garantie. Bel +32 465 88 27 01.",
   keywords: ["gevelisolatie antwerpen", "gevelisolatie prijs", "crepi antwerpen", "spuitkurk antwerpen", "buitengevel isoleren", "gevelrenovatie antwerpen", "gevelisolatie laten plaatsen"],
   alternates: { canonical: `${BRAND.url}/gevelisolatie-antwerpen` },
@@ -18,6 +20,17 @@ export const metadata: Metadata = {
     images: [{ url: "/images/og-isoprotech.png", width: 1080, height: 1080 }],
   },
 };
+
+const faqs = [
+  { q: "Wat kost gevelisolatie in Antwerpen?", a: "Richtprijs: €140 tot €230 per m² inclusief isolatie, afwerking (crepi/spuitkurk), stellingen, arbeid en btw. Voor een gemiddelde rijwoning van ±60 m² gevel: €8.400 tot €13.800 vóór premies. In deze richtprijs is geen premie verrekend." },
+  { q: "Kom ik in aanmerking voor premie?", a: "Dat hangt af van uw situatie, uw woning en de uitgevoerde werken. Het bouwjaar alleen volstaat niet. Sinds 1 maart 2026 krijgen eigenaar-bewoners in inkomenscategorie 1 of 2 geen Mijn VerbouwPremie meer voor deze isolatiewerken. Controleer uw situatie vooraf via de officiële simulator." },
+  { q: "Hoe lang duren de werken?", a: "Gemiddeld 1 tot 2 weken voor een volledige gevel van een rijwoning. Wij plannen alles duidelijk in zodat u exact weet wat u kunt verwachten." },
+  { q: "Moet ik thuis zijn tijdens de werken?", a: "Niet noodzakelijk — alle werken zijn aan de buitenzijde. Wij vragen u aanwezig te zijn bij de startbespreking en de eindoplevering." },
+  { q: "Welke afwerking is het beste: crepi, spuitkurk of steenstrips?", a: "Crepi is populairst en meest budgetvriendelijk. Spuitkurk is naadloos, ideaal bij scheurgevoelige gevels. Steenstrips geven een authentieke klinkerlook. Wij adviseren op basis van uw gevel." },
+  { q: "Is een vergunning nodig?", a: "In de meeste gevallen niet. Buitengevelisolatie tot 14 cm is in Vlaanderen vrijgesteld van vergunning. Bij beschermde gevels controleren wij dit altijd bij de inspectie." },
+  { q: "Werken jullie ook in mijn gemeente?", a: "Wij werken in heel Antwerpen en omgeving: Wilrijk, Mortsel, Ekeren, Schoten, Brasschaat, Kapellen, Kontich, Edegem, Schilde, Mechelen en meer." },
+  { q: "Is de gratis inspectie echt gratis?", a: "Ja, volledig. Wij komen langs, bekijken uw gevel en geven eerlijk advies — zonder verplichting, zonder kosten." },
+];
 
 const Stars = ({ count = 5 }: { count?: number }) => (
   <div className="flex gap-0.5">
@@ -39,6 +52,8 @@ const WhatsAppIcon = () => (
 export default function GevelisolatieLanding() {
   return (
     <>
+      <JsonLd data={serviceSchema({ name: "Gevelisolatie Antwerpen", description: String(metadata.description), url: `${BRAND.url}/gevelisolatie-antwerpen` })} />
+      <JsonLd data={faqSchema(faqs.map((f) => ({ question: f.q, answer: f.a })))} />
       {/* ═══ 1. HERO — 2 kolommen desktop ═══ */}
       <section className="relative min-h-[600px] flex items-center overflow-hidden">
         <div className="absolute inset-0">
@@ -128,6 +143,31 @@ export default function GevelisolatieLanding() {
           </div>
         </div>
       </div>
+
+      {/* Kort antwoord — helder voor bezoekers, Google en AI-zoekmachines */}
+      <section className="section-padding bg-white">
+        <div className="container-wide max-w-4xl mx-auto">
+          <h2 className="text-3xl font-extrabold text-teal-800 mb-8">Gevelisolatie Antwerpen: kort uitgelegd</h2>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <h3 className="font-bold text-teal-800 mb-1">Wat doet ISOPROTECH?</h3>
+              <p className="text-gray-600 leading-relaxed">ISOPROTECH isoleert buitengevels in Antwerpen en omgeving en werkt ze af met crepi, spuitkurk of steenstrips. U hebt één aanspreekpunt van inspectie tot oplevering.</p>
+            </div>
+            <div>
+              <h3 className="font-bold text-teal-800 mb-1">Voor welke woningen?</h3>
+              <p className="text-gray-600 leading-relaxed">Vooral voor woningen met volle muren zonder spouw, of als de gevel ook een nieuwe afwerking nodig heeft. Lees meer over <Link href="/blog/buitenmuur-isoleren-buitenzijde" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500">de buitenmuur isoleren langs buiten</Link>.</p>
+            </div>
+            <div>
+              <h3 className="font-bold text-teal-800 mb-1">Welke afwerking kiest u?</h3>
+              <p className="text-gray-600 leading-relaxed">Dat hangt af van uw gevel, stijl en budget. Vergelijk <Link href="/blog/steenstrips-crepi-spuitkurk-vergelijking" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500">steenstrips, crepi en spuitkurk</Link> voor u beslist.</p>
+            </div>
+            <div>
+              <h3 className="font-bold text-teal-800 mb-1">Wat bepaalt de prijs?</h3>
+              <p className="text-gray-600 leading-relaxed">De oppervlakte, de isolatiedikte, de afwerking en de staat van de gevel. Bekijk <Link href="/blog/gevelisolatie-prijs-m2-2026" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500">de prijs van gevelisolatie per m²</Link> of vraag een gratis inspectie aan.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ═══ 3. FOTO GALERIE — echte projecten ═══ */}
       <section className="section-padding bg-stone-100">
@@ -465,16 +505,7 @@ export default function GevelisolatieLanding() {
         <div className="container-wide max-w-3xl mx-auto">
           <h2 className="text-3xl font-extrabold text-teal-800 text-center mb-10">Veelgestelde vragen</h2>
           <div className="space-y-3">
-            {[
-              { q: "Wat kost gevelisolatie in Antwerpen?", a: "Richtprijs: €140 tot €230 per m² inclusief isolatie, afwerking (crepi/spuitkurk), stellingen, arbeid en btw. Voor een gemiddelde rijwoning van ±60 m² gevel: €8.400 tot €13.800 vóór premies. In deze richtprijs is geen premie verrekend." },
-              { q: "Kom ik in aanmerking voor premie?", a: "Dat hangt af van uw situatie, uw woning en de uitgevoerde werken. Het bouwjaar alleen volstaat niet. Sinds 1 maart 2026 krijgen eigenaar-bewoners in inkomenscategorie 1 of 2 geen Mijn VerbouwPremie meer voor deze isolatiewerken. Controleer uw situatie vooraf via de officiële simulator." },
-              { q: "Hoe lang duren de werken?", a: "Gemiddeld 1 tot 2 weken voor een volledige gevel van een rijwoning. Wij plannen alles duidelijk in zodat u exact weet wat u kunt verwachten." },
-              { q: "Moet ik thuis zijn tijdens de werken?", a: "Niet noodzakelijk — alle werken zijn aan de buitenzijde. Wij vragen u aanwezig te zijn bij de startbespreking en de eindoplevering." },
-              { q: "Welke afwerking is het beste: crepi, spuitkurk of steenstrips?", a: "Crepi is populairst en meest budgetvriendelijk. Spuitkurk is naadloos, ideaal bij scheurgevoelige gevels. Steenstrips geven een authentieke klinkerlook. Wij adviseren op basis van uw gevel." },
-              { q: "Is een vergunning nodig?", a: "In de meeste gevallen niet. Buitengevelisolatie tot 14 cm is in Vlaanderen vrijgesteld van vergunning. Bij beschermde gevels controleren wij dit altijd bij de inspectie." },
-              { q: "Werken jullie ook in mijn gemeente?", a: "Wij werken in heel Antwerpen en omgeving: Wilrijk, Mortsel, Ekeren, Schoten, Brasschaat, Kapellen, Kontich, Edegem, Schilde, Mechelen en meer." },
-              { q: "Is de gratis inspectie echt gratis?", a: "Ja, volledig. Wij komen langs, bekijken uw gevel en geven eerlijk advies — zonder verplichting, zonder kosten." },
-            ].map((faq) => (
+            {faqs.map((faq) => (
               <details key={faq.q} className="group rounded-xl border border-gray-100 bg-white">
                 <summary className="flex items-center justify-between p-4 cursor-pointer font-bold text-teal-800 text-sm">
                   {faq.q}

@@ -7,9 +7,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { BRAND, PHOTOS } from "@/lib/constants";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { faqSchema, serviceSchema } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Dakisolatie Antwerpen — Meer Comfort",
+  title: "Dakisolatie Antwerpen: Plat en Hellend Dak",
   description: "Dakisolatie en dakrenovatie in Antwerpen. Plat en hellend dak. Premie-advies inbegrepen. Gratis inspectie, vaste prijs, 10 jaar garantie. Bel +32 465 88 27 01.",
   keywords: ["dakisolatie antwerpen", "dakisolatie prijs", "dakrenovatie antwerpen", "plat dak isoleren", "dak renoveren antwerpen", "dakisolatie premie"],
   alternates: { canonical: `${BRAND.url}/dakisolatie-antwerpen` },
@@ -19,6 +21,15 @@ export const metadata: Metadata = {
     images: [{ url: "/images/og-isoprotech.png", width: 1080, height: 1080 }],
   },
 };
+
+const faqs = [
+  { q: "Wat kost dakisolatie in Antwerpen?", a: "De prijs hangt af van het type dak (plat of hellend), de oppervlakte, het isolatietype en bijkomende elementen zoals dakramen, schouwen of goten. Voor een gemiddelde rijwoning met plat dak van ±70 m² ligt de prijs inclusief isolatie en nieuwe bedekking tussen €12.000 en €22.000 incl. btw, vóór premies. U krijgt een exacte prijs na de gratis inspectie." },
+  { q: "Plat of hellend dak — wat is het verschil?", a: "Bij een plat dak werken wij met het warm-dak principe: PIR-isolatieplaten worden bovenop de dakconstructie aangebracht, gevolgd door een nieuwe waterdichte bedekking (EPDM, bitumen of PVC). Bij een hellend dak wordt isolatie tussen of boven de dakspanten aangebracht, gevolgd door nieuwe pannen, leien of ander dakmateriaal." },
+  { q: "Hoe lang duren de werken?", a: "Gemiddeld 3 tot 5 werkdagen voor een volledig plat dak van een rijwoning. Hellende daken zijn afhankelijk van de oppervlakte en complexiteit. Wij plannen alles helder in vooraf." },
+  { q: "Kom ik in aanmerking voor premie?", a: "Dat hangt af van uw situatie, uw woning en de uitgevoerde werken. Het bouwjaar alleen volstaat niet. Sinds 1 maart 2026 krijgen eigenaar-bewoners in inkomenscategorie 1 of 2 geen Mijn VerbouwPremie meer voor deze isolatiewerken. Controleer uw situatie vooraf via de officiële simulator." },
+  { q: "Bevat mijn dak asbest?", a: "Woningen gebouwd of gerenoveerd vóór 1990 bevatten vaak asbest in de dakbedekking (golfplaten, dakleien, isolatielagen). Vóór dakwerken is een asbestinventarisatie wettelijk verplicht. ISOPROTECH begeleidt u hierbij volledig — van inventarisatie tot gecertificeerde verwijdering." },
+  { q: "Is een gratis inspectie echt vrijblijvend?", a: "Ja, volledig. Wij bekijken uw dak, bespreken de opties en geven eerlijk advies. U ontvangt een offerte enkel als u dat wenst. Geen verplichting, geen kosten." },
+];
 
 const Stars = () => (
   <div className="flex gap-0.5">
@@ -33,6 +44,8 @@ const Stars = () => (
 export default function DakisolatieLanding() {
   return (
     <>
+      <JsonLd data={serviceSchema({ name: "Dakisolatie Antwerpen", description: String(metadata.description), url: `${BRAND.url}/dakisolatie-antwerpen` })} />
+      <JsonLd data={faqSchema(faqs.map((f) => ({ question: f.q, answer: f.a })))} />
       {/* ═══ 1. HERO ═══ */}
       <section className="relative min-h-[600px] flex items-center overflow-hidden">
         <div className="absolute inset-0">
@@ -102,6 +115,31 @@ export default function DakisolatieLanding() {
           </div>
         </div>
       </div>
+
+      {/* Kort antwoord — helder voor bezoekers, Google en AI-zoekmachines */}
+      <section className="section-padding bg-white">
+        <div className="container-wide max-w-4xl mx-auto">
+          <h2 className="text-3xl font-extrabold text-teal-800 mb-8">Dakisolatie Antwerpen: kort uitgelegd</h2>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <h3 className="font-bold text-teal-800 mb-1">Wat doet ISOPROTECH?</h3>
+              <p className="text-gray-600 leading-relaxed">ISOPROTECH isoleert platte en hellende daken in Antwerpen en omgeving, met of zonder nieuwe dakbedekking. U hebt één aanspreekpunt van inspectie tot oplevering.</p>
+            </div>
+            <div>
+              <h3 className="font-bold text-teal-800 mb-1">Plat dak?</h3>
+              <p className="text-gray-600 leading-relaxed">De isolatie komt boven op de dakconstructie, onder een nieuwe waterdichte laag. Lees meer over <Link href="/dakisolatie/plat-dak" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500">plat dak isoleren</Link>.</p>
+            </div>
+            <div>
+              <h3 className="font-bold text-teal-800 mb-1">Hellend dak?</h3>
+              <p className="text-gray-600 leading-relaxed">Isoleren kan tussen of boven de dakspanten. Bekijk <Link href="/dakisolatie/hellend-dak" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500">hellend dak isoleren</Link> of <Link href="/dakisolatie/sarkingdak" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500">een sarkingdak langs buiten</Link>.</p>
+            </div>
+            <div>
+              <h3 className="font-bold text-teal-800 mb-1">Wat bepaalt de prijs?</h3>
+              <p className="text-gray-600 leading-relaxed">Het type dak, de oppervlakte, de isolatie en details zoals dakramen, schouwen en goten. Bekijk <Link href="/blog/dakisolatie-prijs-m2-2026" className="font-semibold text-teal-700 underline underline-offset-2 hover:text-orange-500">de prijs van dakisolatie per m²</Link>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ═══ 3. PAIN — met cijfers ═══ */}
       <section className="section-padding">
@@ -524,14 +562,7 @@ export default function DakisolatieLanding() {
         <div className="container-wide max-w-3xl mx-auto">
           <h2 className="text-3xl font-extrabold text-teal-800 text-center mb-10">Veelgestelde vragen</h2>
           <div className="space-y-4">
-            {[
-              { q: "Wat kost dakisolatie in Antwerpen?", a: "De prijs hangt af van het type dak (plat of hellend), de oppervlakte, het isolatietype en bijkomende elementen zoals dakramen, schouwen of goten. Voor een gemiddelde rijwoning met plat dak van ±70 m² ligt de prijs inclusief isolatie en nieuwe bedekking tussen €12.000 en €22.000 incl. btw, vóór premies. U krijgt een exacte prijs na de gratis inspectie." },
-              { q: "Plat of hellend dak — wat is het verschil?", a: "Bij een plat dak werken wij met het warm-dak principe: PIR-isolatieplaten worden bovenop de dakconstructie aangebracht, gevolgd door een nieuwe waterdichte bedekking (EPDM, bitumen of PVC). Bij een hellend dak wordt isolatie tussen of boven de dakspanten aangebracht, gevolgd door nieuwe pannen, leien of ander dakmateriaal." },
-              { q: "Hoe lang duren de werken?", a: "Gemiddeld 3 tot 5 werkdagen voor een volledig plat dak van een rijwoning. Hellende daken zijn afhankelijk van de oppervlakte en complexiteit. Wij plannen alles helder in vooraf." },
-              { q: "Kom ik in aanmerking voor premie?", a: "Dat hangt af van uw situatie, uw woning en de uitgevoerde werken. Het bouwjaar alleen volstaat niet. Sinds 1 maart 2026 krijgen eigenaar-bewoners in inkomenscategorie 1 of 2 geen Mijn VerbouwPremie meer voor deze isolatiewerken. Controleer uw situatie vooraf via de officiële simulator." },
-              { q: "Bevat mijn dak asbest?", a: "Woningen gebouwd of gerenoveerd vóór 1990 bevatten vaak asbest in de dakbedekking (golfplaten, dakleien, isolatielagen). Vóór dakwerken is een asbestinventarisatie wettelijk verplicht. ISOPROTECH begeleidt u hierbij volledig — van inventarisatie tot gecertificeerde verwijdering." },
-              { q: "Is een gratis inspectie echt vrijblijvend?", a: "Ja, volledig. Wij bekijken uw dak, bespreken de opties en geven eerlijk advies. U ontvangt een offerte enkel als u dat wenst. Geen verplichting, geen kosten." },
-            ].map((faq) => (
+            {faqs.map((faq) => (
               <details key={faq.q} className="group rounded-xl border border-gray-100 bg-white">
                 <summary className="flex items-center justify-between p-5 cursor-pointer font-bold text-teal-800 text-sm">
                   {faq.q}

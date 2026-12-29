@@ -90,6 +90,7 @@ def target_scoreboard(current_queries):
             "query": query,
             "cluster": target.get("cluster"),
             "priority": target.get("priority"),
+            "group": target.get("group", "core"),
             "position": gsc.get("position") if gsc else None,
             "impressions": gsc.get("impressions", 0) if gsc else 0,
             "clicks": gsc.get("clicks", 0) if gsc else 0,
@@ -102,7 +103,10 @@ def target_scoreboard(current_queries):
 
     return {
         "deadline": cfg.get("deadline"),
-        "target_count": cfg.get("target_count", 40),
+        "target_count": len(rows),
+        "core_count": sum(1 for r in rows if r["group"] == "core"),
+        "core_top5": sum(1 for r in rows if r["group"] == "core"
+                         and isinstance(r.get("position"), (int, float)) and r["position"] <= 5),
         "target_position": cfg.get("target_position", 5),
         "top3": count_at(3),
         "top5": count_at(5),
