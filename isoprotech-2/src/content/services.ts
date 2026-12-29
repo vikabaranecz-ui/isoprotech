@@ -18,6 +18,9 @@ export interface Service {
   relatedServices: string[];
   faqIds: string[]; // references to FAQ items relevant to this service
   relatedBlogSlugs?: string[]; // references to blog post slugs relevant to this service
+  // Main page for "<dienst> Antwerpen". When set, this service page targets the general topic
+  // and links there, so both pages do not compete for the same local query.
+  antwerpPage?: { href: string; label: string };
 }
 
 export const services: Service[] = [
@@ -37,10 +40,11 @@ export const services: Service[] = [
       "Bescherming van uw dakstructuur tegen vocht",
     ],
     seo: {
-      title: "Dakisolatie Antwerpen — Plat & Hellend Dak",
-      description: "Professionele dakisolatie in Antwerpen en omgeving. Platte en hellende daken. Tot 30% besparing op energiekosten. Gratis inspectie, 10 jaar garantie. Vraag uw offerte aan.",
-      keywords: ["dakisolatie antwerpen", "dak isoleren", "plat dak isolatie", "hellend dak isolatie", "dakisolatie prijs"],
+      title: "Dakisolatie voor Plat en Hellend Dak",
+      description: "Dakisolatie voor platte en hellende daken: hoe het werkt, welke opbouw past en wat u mag verwachten. Gratis inspectie, 10 jaar garantie.",
+      keywords: ["dakisolatie", "dak isoleren", "plat dak isolatie", "hellend dak isolatie", "dakisolatie prijs"],
     },
+    antwerpPage: { href: "/dakisolatie-antwerpen", label: "Dakisolatie Antwerpen" },
     relatedServices: ["dakrenovatie", "gevelisolatie"],
     faqIds: ["dakisolatie-besparing", "dakisolatie-prijs", "dakisolatie-plat-hellend", "dakisolatie-tijd", "dakisolatie-pir-eps", "premies-bedrag", "garantie"],
     relatedBlogSlugs: ["dakisolatie-plat-hellend", "warmteverlies-dak-gevel-wat-eerst-isoleren"],
@@ -131,10 +135,11 @@ export const services: Service[] = [
       "Moderne geveluitstraling met afwerking naar keuze",
     ],
     seo: {
-      title: "Gevelisolatie Antwerpen — Buitenisolatie met Crepi",
-      description: "Gevelisolatie in Antwerpen en omgeving. Buitengevelisolatie met crepi, spuitkurk of steenstrips. Gratis inspectie, vrijblijvende offerte, 10 jaar garantie.",
-      keywords: ["gevelisolatie antwerpen", "buitengevelisolatie", "gevel isoleren", "gevelisolatie prijs m2"],
+      title: "Buitengevelisolatie: Crepi, Spuitkurk of Steenstrips",
+      description: "Buitengevelisolatie met crepi, spuitkurk of steenstrips: hoe het werkt, welke afwerking past en wat u mag verwachten. Gratis inspectie, 10 jaar garantie.",
+      keywords: ["gevelisolatie", "buitengevelisolatie", "gevel isoleren", "gevelisolatie prijs m2"],
     },
+    antwerpPage: { href: "/gevelisolatie-antwerpen", label: "Gevelisolatie Antwerpen" },
     relatedServices: ["crepi", "spuitkurk"],
     faqIds: ["gevelisolatie-prijs", "gevelisolatie-geschikt", "gevelisolatie-duur", "gevelisolatie-dikte", "premies", "premies-bedrag", "garantie"],
     relatedBlogSlugs: ["gevelisolatie-voordelen-2026", "warmteverlies-dak-gevel-wat-eerst-isoleren"],

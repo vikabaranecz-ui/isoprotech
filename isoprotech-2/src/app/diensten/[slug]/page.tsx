@@ -82,11 +82,20 @@ export default function ServicePage({
             {service.name}
           </span>
           <h1 className="text-4xl font-extrabold text-white md:text-5xl leading-tight mb-6">
-            {service.name} in Antwerpen en omgeving
+            {service.antwerpPage ? `${service.name} voor uw woning` : `${service.name} in Antwerpen en omgeving`}
           </h1>
           <p className="text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
             {service.heroDesc}
           </p>
+          {service.antwerpPage && (
+            <p className="mt-6 text-white/80">
+              Woont u in of rond Antwerpen? Bekijk prijzen, projecten en premies op{" "}
+              <Link href={service.antwerpPage.href} className="font-semibold text-orange-300 underline underline-offset-2 hover:text-orange-200">
+                {service.antwerpPage.label}
+              </Link>
+              .
+            </p>
+          )}
         </div>
       </section>
 
