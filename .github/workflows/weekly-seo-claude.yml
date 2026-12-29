@@ -156,13 +156,4 @@ jobs:
           path: seo-weekly-report.md
           if-no-files-found: error
 
-      - name: Send Telegram SEO summary
-        if: steps.duplicate.outputs.skip != 'true' && always()
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          REPORT_OUTCOME: ${{ steps.report.outcome }}
-          EVIDENCE_READY: ${{ steps.evidence.outputs.claude_ready }}
-          EVIDENCE_REASON: ${{ steps.evidence.outputs.reason }}
-          EVIDENCE_WARNING: ${{ steps.evidence.outputs.warning }}
-        run: python isoprotech-2/scripts/seo_weekly_notify.py
+      # Telegram: one combined Monday message is sent by wat-telegram-bridge.yml.
